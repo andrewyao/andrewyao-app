@@ -31,6 +31,18 @@ cd ../lightandseek && scripts/deploy-web.sh
 
 Then commit and push here, as for lightdraw.
 
+`public/life/` is [lightlifesim](https://github.com/andrewyao/lightlifesim), a
+static Vite build copied here by lightlifesim's `scripts/deploy-web.sh`. It has
+no server part.
+
+## Update lightlifesim
+
+```sh
+cd ../lightlifesim && scripts/deploy-web.sh
+```
+
+Then commit and push here.
+
 ## The museum
 
 `public/index.html` is a 3D gallery (Three.js, `public/museum/museum.js`). Each
