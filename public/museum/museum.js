@@ -54,6 +54,8 @@ function start() {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.shadowMap.enabled = true;
+  renderer.toneMappingExposure = 1.15;
   document.body.prepend(renderer.domElement);
 
   const scene = new THREE.Scene();
@@ -64,6 +66,14 @@ function start() {
   buildRoom(scene, maxAniso);
   const paintings = exhibits.map((ex, i) => hang(scene, ex, SLOTS[i], maxAniso));
   const pickable = paintings.flatMap((p) => [p.picture, p.frame]);
+  // Reflections come from a capture of the room itself, retaken once the pictures have loaded.
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const captureRoom = () => {
+    scene.environment?.dispose();
+    scene.environment = pmrem.fromScene(scene, 0.02, 0.1, 100, { position: new THREE.Vector3(0, 1.6, -4) }).texture;
+  };
+  captureRoom();
+  THREE.DefaultLoadingManager.onLoad = captureRoom;
   const nearestZ = Math.max(...paintings.map((p) => new THREE.Box3().setFromObject(p.group).max.z));
 
   // Camera: tween between poses; `look` adds a little pointer parallax on top.
@@ -267,9 +277,10 @@ function hang(scene, ex, slot, maxAniso) {
 
   const frame = new THREE.Mesh(
     new THREE.BoxGeometry(pw + FRAME * 2, ph + FRAME * 2, 0.08),
-    new THREE.MeshStandardMaterial({ color: 0x2a1d14, roughness: 0.45, metalness: 0.2, emissive: 0xe8c77a, emissiveIntensity: 0 }),
+    new THREE.MeshStandardMaterial({ color: 0x2a1d14, roughness: 0.35, metalness: 0.3, emissive: 0xe8c77a, emissiveIntensity: 0 }),
   );
   frame.position.z = 0.04;
+  frame.castShadow = true;
   frame.userData.id = ex.id;
 
   const mat = new THREE.Mesh(
@@ -283,7 +294,14 @@ function hang(scene, ex, slot, maxAniso) {
     new THREE.PlaneGeometry(PLAQUE.w, PLAQUE.h),
     new THREE.MeshBasicMaterial({ map: plaqueTexture(ex, maxAniso), toneMapped: false }),
   );
-  plaque.position.set(plaqueX, -0.25, 0.03);
+  plaque.position.set(plaqueX, -0.25, 0.011);
+  const plaqueBack = new THREE.Mesh(
+    new THREE.BoxGeometry(PLAQUE.w, PLAQUE.h, 0.02),
+    new THREE.MeshStandardMaterial({ color: 0xe8e0d2, roughness: 0.8 }),
+  );
+  plaqueBack.position.set(plaqueX, -0.25, 0.0);
+  plaqueBack.castShadow = true;
+  group.add(plaqueBack);
 
   group.add(frame, mat, picture, plaque);
 
@@ -291,10 +309,16 @@ function hang(scene, ex, slot, maxAniso) {
   const right = plaqueX + PLAQUE.w / 2;
   const span = { w: right - left, h: ph + FRAME * 2, cx: (left + right) / 2 };
 
-  const spot = new THREE.SpotLight(0xfff1d6, 40, 0, 0.55, 0.7, 2);
-  spot.position.copy(group.localToWorld(new THREE.Vector3(span.cx, ROOM.h - HANG_Y - 0.1, 1.8)));
-  spot.target.position.copy(group.localToWorld(new THREE.Vector3(span.cx, -0.4, 0)));
+  const spot = new THREE.SpotLight(0xffecc8, 70, 12, 0.6, 0.75, 2);
+  spot.position.copy(group.localToWorld(new THREE.Vector3(span.cx, ROOM.h - HANG_Y - 0.45, 1.8)));
+  spot.target.position.copy(group.localToWorld(new THREE.Vector3(span.cx, -0.3, 0)));
+  spot.castShadow = true;
+  spot.shadow.mapSize.set(1024, 1024);
+  spot.shadow.bias = -0.0004;
+  spot.shadow.normalBias = 0.02;
+  spot.shadow.radius = 3;
   scene.add(spot, spot.target);
+  addFixture(scene, spot.position, spot.target.position);
 
   return { ex, group, picture, frame, span };
 }
@@ -355,85 +379,247 @@ function buildRoom(scene, maxAniso) {
   const len = ROOM.front - ROOM.back;
   const zc = (ROOM.front + ROOM.back) / 2;
 
-  const wall = new THREE.MeshStandardMaterial({ color: 0xe9e2d6, roughness: 0.95 });
-  const floorTex = woodTexture(maxAniso);
-  floorTex.repeat.set(ROOM.w / 2.5, len / 2.5);
-  const floor = new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.6 });
-  const ceiling = new THREE.MeshStandardMaterial({ color: 0x2a2520, emissive: 0x6d645a, roughness: 1 });
-
-  // BoxGeometry faces: +x, -x, +y, -y, +z, -z. Seen from inside, so BackSide.
-  const room = new THREE.Mesh(
-    new THREE.BoxGeometry(ROOM.w, ROOM.h, len),
-    [wall, wall, ceiling, floor, wall, wall].map((m) => {
-      const c = m.clone();
-      c.side = THREE.BackSide;
-      return c;
-    }),
-  );
+  // BoxGeometry faces: +x, -x, +y, -y, +z, -z, each with its size in metres. Seen from inside, so BackSide.
+  const faces = [
+    [len, ROOM.h],
+    [len, ROOM.h],
+    [ROOM.w, len],
+    [ROOM.w, len],
+    [ROOM.w, ROOM.h],
+    [ROOM.w, ROOM.h],
+  ];
+  const plaster = plasterTexture(maxAniso);
+  const wood = woodTexture(maxAniso);
+  const materials = faces.map(([w, h], i) => {
+    const kind = i === 2 ? "ceiling" : i === 3 ? "floor" : "wall";
+    const m = new THREE.MeshStandardMaterial({ side: THREE.BackSide, aoMap: cornerShade(w, h, kind === "floor" ? 0.5 : 0.9) });
+    if (kind === "floor") {
+      m.map = wood.clone();
+      m.map.repeat.set(w / 3, h / 3);
+      m.bumpMap = m.map;
+      m.bumpScale = 0.6;
+      m.roughness = 0.2;
+      m.envMapIntensity = 2;
+    } else {
+      m.map = plaster.clone();
+      m.map.repeat.set(w / 2, h / 2);
+      m.bumpMap = m.map;
+      m.bumpScale = 0.4;
+      m.color.set(kind === "ceiling" ? 0xf2eee8 : 0xefe7da);
+      m.roughness = 0.92;
+      // The captured room is mostly warm floor; walls and ceiling take less of that bounce.
+      m.envMapIntensity = kind === "ceiling" ? 0.15 : 0.6;
+      if (kind === "ceiling") m.emissive.set(0x2c2a27);
+    }
+    m.aoMapIntensity = 1;
+    return m;
+  });
+  const room = new THREE.Mesh(new THREE.BoxGeometry(ROOM.w, ROOM.h, len), materials);
   room.position.set(0, ROOM.h / 2, zc);
+  room.receiveShadow = true;
   scene.add(room);
 
+  // The box's own ceiling would cover the skylight, so the ceiling is built from panels around it instead.
+  const skyW = 2.2;
+  const skyZ = [ROOM.back + 2, ROOM.front - 4];
+  materials[2].visible = false;
+  const ceiling = (x0, x1, z0, z1) => {
+    const [w, d] = [x1 - x0, z1 - z0];
+    const m = materials[2].clone();
+    m.visible = true;
+    m.side = THREE.FrontSide;
+    m.map = plaster.clone();
+    m.map.repeat.set(w / 2, d / 2);
+    m.bumpMap = m.map;
+    m.aoMap = cornerShade(w, d, 0.9);
+    const panel = new THREE.Mesh(new THREE.PlaneGeometry(w, d), m);
+    panel.rotation.x = Math.PI / 2;
+    panel.position.set((x0 + x1) / 2, ROOM.h, (z0 + z1) / 2);
+    panel.receiveShadow = true;
+    scene.add(panel);
+  };
+  ceiling(-half, -skyW / 2, ROOM.back, ROOM.front);
+  ceiling(skyW / 2, half, ROOM.back, ROOM.front);
+  ceiling(-skyW / 2, skyW / 2, ROOM.back, skyZ[0]);
+  ceiling(-skyW / 2, skyW / 2, skyZ[1], ROOM.front);
+
   // Baseboards and a picture rail give the walls some depth.
-  const trim = new THREE.MeshStandardMaterial({ color: 0x3a2c20, roughness: 0.7 });
-  const addTrim = (y, h) => {
+  const trim = new THREE.MeshStandardMaterial({ color: 0x2e241b, roughness: 0.45 });
+  const addTrim = (y, h, d) => {
     for (const s of [-1, 1]) {
-      const b = new THREE.Mesh(new THREE.BoxGeometry(0.04, h, len), trim);
-      b.position.set(s * (half - 0.02), y, zc);
+      const b = new THREE.Mesh(new THREE.BoxGeometry(d, h, len), trim);
+      b.position.set(s * (half - d / 2), y, zc);
+      b.receiveShadow = true;
       scene.add(b);
     }
-    const b = new THREE.Mesh(new THREE.BoxGeometry(ROOM.w, h, 0.04), trim);
-    b.position.set(0, y, ROOM.back + 0.02);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(ROOM.w, h, d), trim);
+    b.position.set(0, y, ROOM.back + d / 2);
+    b.receiveShadow = true;
     scene.add(b);
   };
-  addTrim(0.09, 0.18);
-  addTrim(ROOM.h - 0.5, 0.05);
+  addTrim(0.09, 0.18, 0.025);
+  addTrim(ROOM.h - 0.5, 0.05, 0.03);
 
-  // Ceiling light strips.
-  const glow = new THREE.MeshBasicMaterial({ color: 0xfff6e6 });
-  for (const x of [-2.2, 2.2]) {
-    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.03, len - 3), glow);
-    strip.position.set(x, ROOM.h - 0.02, zc);
-    scene.add(strip);
+  // A recessed skylight down the middle of the ceiling, the room's soft overall light.
+  const well = new THREE.MeshStandardMaterial({ color: 0xe9e4dc, roughness: 0.9, side: THREE.BackSide });
+  const wellMesh = new THREE.Mesh(new THREE.BoxGeometry(skyW, 0.4, skyZ[1] - skyZ[0]), well);
+  wellMesh.position.set(0, ROOM.h + 0.2, (skyZ[0] + skyZ[1]) / 2);
+  scene.add(wellMesh);
+  const glass = new THREE.Mesh(
+    new THREE.PlaneGeometry(skyW, skyZ[1] - skyZ[0]),
+    new THREE.MeshBasicMaterial({ color: 0xfaf4ea }),
+  );
+  glass.rotation.x = Math.PI / 2;
+  glass.position.set(0, ROOM.h + 0.39, (skyZ[0] + skyZ[1]) / 2);
+  scene.add(glass);
+  // Mullions across the skylight.
+  const mullion = new THREE.MeshStandardMaterial({ color: 0x3a342d, roughness: 0.6 });
+  for (let z = skyZ[0]; z <= skyZ[1] + 0.01; z += (skyZ[1] - skyZ[0]) / 9) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(skyW, 0.06, 0.06), mullion);
+    m.position.set(0, ROOM.h + 0.35, z);
+    scene.add(m);
   }
 
   // A bench in the middle of the gallery.
-  const wood = new THREE.MeshStandardMaterial({ color: 0x9a7150, roughness: 0.5 });
-  const steel = new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.4, metalness: 0.8 });
-  const seat = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.1, 3.2), wood);
+  const oak = new THREE.MeshStandardMaterial({ map: wood, color: 0xd8b48c, roughness: 0.4 });
+  const steel = new THREE.MeshStandardMaterial({ color: 0x1c1c1c, roughness: 0.35, metalness: 0.9 });
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 3.2), oak);
   seat.position.set(0, 0.46, -5.5);
-  scene.add(seat);
+  const parts = [seat];
   for (const dz of [-1.3, 1.3]) {
-    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.42, 0.08), steel);
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.42, 0.06), steel);
     leg.position.set(0, 0.21, -5.5 + dz);
-    scene.add(leg);
+    parts.push(leg);
+  }
+  for (const p of parts) {
+    p.castShadow = p.receiveShadow = true;
+    scene.add(p);
   }
 
-  scene.add(new THREE.HemisphereLight(0xfff4e2, 0x3a2e24, 1.1));
-  const fill = new THREE.DirectionalLight(0xfff1dc, 0.6);
-  fill.position.set(0, ROOM.h, ROOM.front);
-  scene.add(fill);
+  scene.add(new THREE.HemisphereLight(0xfff6ea, 0xc9c5bf, 0.55));
+  const sky = new THREE.DirectionalLight(0xf4f1ff, 0.5);
+  sky.position.set(0, ROOM.h + 2, zc);
+  sky.target.position.set(0, 0, zc);
+  scene.add(sky, sky.target);
 }
 
-function woodTexture(maxAniso) {
+// A ceiling can on a short stem, pointed where its spotlight shines.
+function addFixture(scene, from, to) {
+  const body = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.4, metalness: 0.6 });
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, ROOM.h - from.y), body);
+  stem.position.set(from.x, (ROOM.h + from.y) / 2, from.z);
+  const can = new THREE.Group();
+  can.position.copy(from);
+  can.lookAt(to);
+  const shell = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.24, 20, 1, true), body);
+  shell.material.side = THREE.DoubleSide;
+  const lens = new THREE.Mesh(new THREE.CircleGeometry(0.075, 20), new THREE.MeshBasicMaterial({ color: 0xfff4dc }));
+  // Cylinders run along y; turn this one to point down the group's +z.
+  shell.rotation.x = Math.PI / 2;
+  lens.position.z = 0.1;
+  can.add(shell, lens);
+  scene.add(stem, can);
+}
+
+// Seeded so the textures look the same on every visit.
+function rng(seed) {
+  return () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+}
+
+// Ambient occlusion for one face of the room: darker into the corners, `reach` metres out from each edge.
+function cornerShade(w, h, reach) {
+  const S = 256;
   const c = document.createElement("canvas");
-  c.width = c.height = 512;
+  c.width = c.height = S;
   const g = c.getContext("2d");
+  g.fillStyle = "#fff";
+  g.fillRect(0, 0, S, S);
+  g.globalCompositeOperation = "multiply";
+  const edge = (x0, y0, x1, y1) => {
+    const gr = g.createLinearGradient(x0, y0, x1, y1);
+    gr.addColorStop(0, "rgb(70 70 70)");
+    gr.addColorStop(0.35, "rgb(185 185 185)");
+    gr.addColorStop(1, "#fff");
+    g.fillStyle = gr;
+    g.fillRect(0, 0, S, S);
+  };
+  const rx = Math.min(0.5, reach / w) * S;
+  const ry = Math.min(0.5, reach / h) * S;
+  edge(0, 0, rx, 0);
+  edge(S, 0, S - rx, 0);
+  edge(0, 0, 0, ry);
+  edge(0, S, 0, S - ry);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.NoColorSpace;
+  return tex;
+}
+
+// Faint mottling for painted plaster, used as both colour and bump.
+function plasterTexture(maxAniso) {
+  const S = 512;
+  const c = document.createElement("canvas");
+  c.width = c.height = S;
+  const g = c.getContext("2d");
+  g.fillStyle = "rgb(236 236 236)";
+  g.fillRect(0, 0, S, S);
+  const r = rng(7);
+  for (let i = 0; i < 2600; i++) {
+    const v = 215 + r() * 40;
+    g.fillStyle = `rgb(${v} ${v} ${v} / ${0.03 + r() * 0.04})`;
+    const rad = 2 + r() * 22;
+    // Draw each blot at its wrapped positions too, so the tile repeats without seams.
+    const x = r() * S, y = r() * S;
+    for (const dx of [-S, 0, S])
+      for (const dy of [-S, 0, S]) {
+        g.beginPath();
+        g.arc(x + dx, y + dy, rad, 0, Math.PI * 2);
+        g.fill();
+      }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.anisotropy = maxAniso;
+  return tex;
+}
+
+// Narrow oak planks, 3 m square per tile: staggered ends, grain streaks and dark seams.
+function woodTexture(maxAniso) {
+  const S = 1024;
   const plank = 64;
-  for (let row = 0; row < 512 / plank; row++) {
-    let x = -((row * 173) % 300);
-    while (x < 512) {
-      const len = 220 + ((row * 97 + x * 13) % 180);
-      const shade = 0.85 + (((row * 31 + x * 7) % 100) / 100) * 0.25;
-      g.fillStyle = `rgb(${Math.round(128 * shade)} ${Math.round(88 * shade)} ${Math.round(58 * shade)})`;
-      g.fillRect(x, row * plank, len, plank);
-      g.fillStyle = "rgb(0 0 0 / .05)";
-      for (let i = 0; i < 6; i++) g.fillRect(x, row * plank + 6 + i * 10 + (x % 5), len, 2);
-      g.fillStyle = "rgb(30 18 10 / .55)";
-      g.fillRect(x, row * plank, 2, plank);
+  const c = document.createElement("canvas");
+  c.width = c.height = S;
+  const g = c.getContext("2d");
+  const r = rng(11);
+  for (let row = 0; row < S / plank; row++) {
+    const y = row * plank;
+    let x = -Math.floor(r() * 400);
+    while (x < S) {
+      const len = 300 + Math.floor(r() * 300);
+      const shade = 0.88 + r() * 0.16;
+      const tint = r() * 10;
+      g.fillStyle = `rgb(${Math.round(150 * shade + tint)} ${Math.round(104 * shade)} ${Math.round(66 * shade - tint / 2)})`;
+      // Planks that cross the tile's right edge continue on its left, so the tile repeats seamlessly.
+      const base = g.fillStyle;
+      const grain = Array.from({ length: 14 }, () => ({
+        y: y + 3 + r() * (plank - 6),
+        h: 1 + r() * 2.5,
+        style: `rgb(${r() < 0.5 ? "60 36 18" : "200 160 120"} / ${0.04 + r() * 0.08})`,
+      }));
+      for (const off of [0, -S]) {
+        g.fillStyle = base;
+        g.fillRect(x + off, y, len, plank);
+        for (const s of grain) {
+          g.fillStyle = s.style;
+          g.fillRect(x + off, s.y, len, s.h);
+        }
+        g.fillStyle = "rgb(40 24 12 / .7)";
+        g.fillRect(x + off, y, 2, plank);
+      }
       x += len;
     }
-    g.fillStyle = "rgb(30 18 10 / .55)";
-    g.fillRect(0, row * plank, 512, 2);
+    g.fillStyle = "rgb(40 24 12 / .7)";
+    g.fillRect(0, y, S, 2);
   }
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
