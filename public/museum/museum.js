@@ -6,12 +6,13 @@ const HANG_Y = 2.1;
 const ENTRANCE = { pos: new THREE.Vector3(0, 1.7, 6), look: new THREE.Vector3(0, 1.9, -14) };
 
 // One slot per exhibit, in the list's order. `x`/`z` is where the picture hangs; the plaque sits to its right.
+// `h` caps the picture's height so two landscape frames fit side by side on the back wall.
 const half = ROOM.w / 2;
 const SLOTS = [
   { x: -half, z: -1, ry: Math.PI / 2 },
   { x: -half, z: -8, ry: Math.PI / 2 },
-  { x: -2.83, z: ROOM.back, ry: 0 },
-  { x: 2.26, z: ROOM.back, ry: 0 },
+  { x: -3.54, z: ROOM.back, ry: 0, h: 1.8 },
+  { x: 1.89, z: ROOM.back, ry: 0, h: 1.8 },
   { x: half, z: -11, ry: -Math.PI / 2 },
   { x: half, z: -4, ry: -Math.PI / 2 },
   { x: half, z: 3, ry: -Math.PI / 2 },
@@ -237,7 +238,7 @@ function start() {
 
 function hang(scene, ex, slot, maxAniso) {
   const portrait = ex.aspect < 1;
-  const ph = portrait ? 2.7 : Math.min(2.4, 3.4 / ex.aspect);
+  const ph = slot.h ?? (portrait ? 2.7 : Math.min(2.4, 3.4 / ex.aspect));
   const pw = ph * ex.aspect;
 
   const group = new THREE.Group();
