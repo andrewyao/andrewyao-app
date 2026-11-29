@@ -1,9 +1,9 @@
 import * as THREE from "three";
 
 // Room interior: x across, y up, z from the entrance (+) to the back wall (-).
-const ROOM = { w: 11, h: 4.5, front: 13, back: -14 };
+const ROOM = { w: 11, h: 4.5, front: 20, back: -14 };
 const HANG_Y = 2.1;
-// Far enough back that the exhibit nearest the entrance is in view.
+// `pos.z` is set on resize: far enough back that the exhibits nearest the entrance are in view.
 const ENTRANCE = { pos: new THREE.Vector3(0, 1.7, 12), look: new THREE.Vector3(0, 1.9, -14) };
 
 // One slot per exhibit, in the list's order. `x`/`z` is where the picture hangs; the plaque sits to its right.
@@ -61,6 +61,7 @@ function start() {
   buildRoom(scene, maxAniso);
   const paintings = exhibits.map((ex, i) => hang(scene, ex, SLOTS[i], maxAniso));
   const pickable = paintings.flatMap((p) => [p.picture, p.frame]);
+  const nearestZ = Math.max(...paintings.map((p) => new THREE.Box3().setFromObject(p.group).max.z));
 
   // Camera: tween between poses; `look` adds a little pointer parallax on top.
   const pose = { pos: ENTRANCE.pos.clone(), look: ENTRANCE.look.clone() };
@@ -206,6 +207,10 @@ function start() {
     const vfov = 2 * Math.atan(Math.tan(minHalfH) / camera.aspect);
     camera.fov = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(vfov), 55, 90);
     camera.updateProjectionMatrix();
+    // Stand back until the side walls' nearest exhibits are inside the horizontal view, with a little margin.
+    const hfov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * camera.aspect);
+    ENTRANCE.pos.z = Math.min(nearestZ + (1.1 * half) / Math.tan(hfov / 2), ROOM.front - 0.5);
+    if (!focused && !tween) pose.pos.copy(ENTRANCE.pos);
     if (focused) {
       const t = frameFor(focused);
       pose.pos.copy(t.pos);
