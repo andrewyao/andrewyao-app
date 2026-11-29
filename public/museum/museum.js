@@ -38,11 +38,15 @@ const exhibits = [...document.querySelectorAll("#exhibits > li")].map((li) => {
   };
 });
 
+// Phones, in either orientation, get the exhibit list as a scrolling page instead of the room.
+const phone = matchMedia("(max-width: 700px), (max-height: 500px)").matches;
 let renderer;
-try {
-  renderer = new THREE.WebGLRenderer({ antialias: true });
-} catch {
-  // No WebGL: the exhibit list stays as the page.
+if (!phone) {
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+  } catch {
+    // No WebGL: the exhibit list stays as the page.
+  }
 }
 if (renderer) start();
 
