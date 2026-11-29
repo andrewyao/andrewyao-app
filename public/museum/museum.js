@@ -38,20 +38,19 @@ const exhibits = [...document.querySelectorAll("#exhibits > li")].map((li) => {
   };
 });
 
-// Phones, in either orientation, get the exhibit list as a scrolling page instead of the room.
-const phone = matchMedia("(max-width: 700px), (max-height: 500px)").matches;
+// index.html's inline script already chose the room or, on phones, the list.
 let renderer;
-if (!phone) {
+if (document.body.classList.contains("room")) {
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true });
   } catch {
-    // No WebGL: the exhibit list stays as the page.
+    // No WebGL: the exhibit list becomes the page.
+    document.body.classList.remove("room");
   }
 }
 if (renderer) start();
 
 function start() {
-  document.body.classList.add("room");
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.outputColorSpace = THREE.SRGBColorSpace;

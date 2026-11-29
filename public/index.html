@@ -51,6 +51,10 @@
     <script type="importmap">{ "imports": { "three": "/vendor/three.module.min.js" } }</script>
   </head>
   <body>
+    <script>
+      // Choose before first paint, so the exhibit list doesn't flash before the room. Phones, in either orientation, get the list.
+      if (!matchMedia("(max-width: 700px), (max-height: 500px)").matches) document.body.classList.add("room");
+    </script>
     <header class="hud">
       <h1>Andrew Yao</h1>
       <p>Click a picture to look closer</p>
