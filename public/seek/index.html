@@ -6,8 +6,8 @@
     <title>lightandseek</title>
     
 <script type="module">
-import init, * as bindings from '/seek/client-fe1ec9d778d75d38.js';
-const wasm = await init({ module_or_path: '/seek/client-fe1ec9d778d75d38_bg.wasm' });
+import init, * as bindings from '/seek/client-ef2e0066c4889f09.js';
+const wasm = await init({ module_or_path: '/seek/client-ef2e0066c4889f09_bg.wasm' });
 
 
 window.wasmBindings = bindings;
@@ -76,7 +76,7 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       .jump { position: absolute; right: 28px; bottom: 44px; width: 92px; height: 92px; border-radius: 50%; font-size: 18px; font-weight: 700; background: rgba(80, 230, 255, 0.28); border: 2px solid rgba(80, 230, 255, 0.8); touch-action: none; }
       .eat { position: absolute; right: 136px; bottom: 44px; width: 76px; height: 76px; border-radius: 50%; font-size: 16px; font-weight: 700; background: rgba(255, 170, 60, 0.28); border: 2px solid rgba(255, 170, 60, 0.85); touch-action: none; }
       .shoot { position: absolute; right: 44px; bottom: 150px; width: 76px; height: 76px; border-radius: 50%; font-size: 16px; font-weight: 700; background: rgba(255, 220, 90, 0.28); border: 2px solid rgba(255, 220, 90, 0.85); touch-action: none; }
-      .bow { position: absolute; top: 120px; right: 12px; background: rgba(60, 40, 20, 0.82); border: 1px solid rgba(255, 220, 90, 0.7); padding: 6px 12px; border-radius: 10px; z-index: 1; }
+      .weapon { position: absolute; top: 120px; right: 12px; background: rgba(60, 40, 20, 0.82); border: 1px solid rgba(255, 220, 90, 0.7); padding: 6px 12px; border-radius: 10px; z-index: 1; }
       .potion { position: absolute; top: 56px; right: 12px; display: flex; flex-direction: column; gap: 2px; background: rgba(60, 30, 90, 0.82); border: 1px solid rgba(200, 160, 255, 0.7); padding: 8px 12px; border-radius: 10px; z-index: 1; }
       .potion .note { font-size: 12px; opacity: 0.85; }
       .snack { position: absolute; left: 50%; bottom: 22vh; transform: translateX(-50%); background: rgba(14, 18, 24, 0.78); padding: 8px 16px; border-radius: 10px; text-align: center; pointer-events: none; }
@@ -91,6 +91,6 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       .status { position: absolute; right: 10px; bottom: 8px; font-size: 11px; opacity: 0.5; }
       .results h1 { font-size: 28px; }
     </style>
-  <link rel="modulepreload" href="/seek/client-fe1ec9d778d75d38.js" crossorigin="anonymous" integrity="sha384-AtuLcwThU5yfjRbi0n0Zj9SzhNTTBuHQzImbQNkcBNbCgVnDZBetGoD/a9S9x2r7"><link rel="preload" href="/seek/client-fe1ec9d778d75d38_bg.wasm" crossorigin="anonymous" integrity="sha384-R/NhL1/W7CGY+4EF45dzcaEwCm1YcsNmEwzvdc+GpGVrInjb3o+/W5x7GY0l0mx2" as="fetch" type="application/wasm"></head>
+  <link rel="modulepreload" href="/seek/client-ef2e0066c4889f09.js" crossorigin="anonymous" integrity="sha384-MdGO/FJ+8acs258Qhi7l2B0iWAI3rBNFEJE/K2zprjPLxg2xxTaeJ2QkY8Y43b8g"><link rel="preload" href="/seek/client-ef2e0066c4889f09_bg.wasm" crossorigin="anonymous" integrity="sha384-qIqg2WrkqfkuhZmXYIS1BvOSTLfkrU6SjY91vjCHyaaSr6sdaPhxlgThnhfEMK4t" as="fetch" type="application/wasm"></head>
   <body></body>
 </html>
