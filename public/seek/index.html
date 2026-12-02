@@ -6,8 +6,8 @@
     <title>lightandseek</title>
     
 <script type="module">
-import init, * as bindings from '/seek/client-28575764d1793e2e.js';
-const wasm = await init({ module_or_path: '/seek/client-28575764d1793e2e_bg.wasm' });
+import init, * as bindings from '/seek/client-3797035922d0a98f.js';
+const wasm = await init({ module_or_path: '/seek/client-3797035922d0a98f_bg.wasm' });
 
 
 window.wasmBindings = bindings;
@@ -91,6 +91,6 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       .status { position: absolute; right: 10px; bottom: 8px; font-size: 11px; opacity: 0.5; }
       .results h1 { font-size: 28px; }
     </style>
-  <link rel="modulepreload" href="/seek/client-28575764d1793e2e.js" crossorigin="anonymous" integrity="sha384-ssQUFHZR8h5blJKcQceZRiFYP/GGyHoOLM7n8Yq5Mu1WsplUSWu+HW/+2PGZyORs"><link rel="preload" href="/seek/client-28575764d1793e2e_bg.wasm" crossorigin="anonymous" integrity="sha384-atHIzYvn5m4WIf+hka0LbaDkHNG3ZlvFLnWIZKD3Tce0vQHyLZ2Y+4exaMJgLP2D" as="fetch" type="application/wasm"></head>
+  <link rel="modulepreload" href="/seek/client-3797035922d0a98f.js" crossorigin="anonymous" integrity="sha384-VQ8oisrErADBDgGqZjPMvFPrzvLEQlUgg4J6ZGirAlNMfZ8M/SfGVszgbpyX9HMX"><link rel="preload" href="/seek/client-3797035922d0a98f_bg.wasm" crossorigin="anonymous" integrity="sha384-MtRhidw55mc9vDeRKpAue3ju8Cox1eR9EfEEj3LA+vT4QjFvaV7fzkUC5faPZGYQ" as="fetch" type="application/wasm"></head>
   <body></body>
 </html>
