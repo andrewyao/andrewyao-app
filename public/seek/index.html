@@ -6,8 +6,8 @@
     <title>lightandseek</title>
     
 <script type="module">
-import init, * as bindings from '/seek/client-50c9801fc8d5f7d8.js';
-const wasm = await init({ module_or_path: '/seek/client-50c9801fc8d5f7d8_bg.wasm' });
+import init, * as bindings from '/seek/client-c633ffa4139bf482.js';
+const wasm = await init({ module_or_path: '/seek/client-c633ffa4139bf482_bg.wasm' });
 
 
 window.wasmBindings = bindings;
@@ -35,6 +35,9 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       .row, .stepper { display: flex; align-items: center; gap: 6px; margin: 8px 0; flex-wrap: wrap; }
       .label { width: 84px; opacity: 0.75; }
       .stepper output { min-width: 22px; text-align: center; font-variant-numeric: tabular-nums; }
+      .balance .label { width: auto; flex-basis: 100%; }
+      .balance input { width: 220px; padding: 0; accent-color: #e2483b; }
+      .balance output { min-width: 84px; font-variant-numeric: tabular-nums; }
       .roster { list-style: none; margin: 0; padding: 0; }
       .roster li { padding: 3px 0; }
       .start { margin-top: 10px; background: #e2483b; border-color: #e2483b; color: #fff; padding: 8px 22px; font-weight: 600; }
@@ -86,6 +89,6 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       .status { position: absolute; right: 10px; bottom: 8px; font-size: 11px; opacity: 0.5; }
       .results h1 { font-size: 28px; }
     </style>
-  <link rel="modulepreload" href="/seek/client-50c9801fc8d5f7d8.js" crossorigin="anonymous" integrity="sha384-UihGBZhNSxgcFykLBxDD1o3UgYJoPUa4rTrt8J+bgANo2pAeiwFqowWFomPjCVDN"><link rel="preload" href="/seek/client-50c9801fc8d5f7d8_bg.wasm" crossorigin="anonymous" integrity="sha384-963EKG/zV8vixB7Z9z04oFe4a58tH/kVMW/xpaYooeAcYvX+LUgPxF0aQFN2SsHv" as="fetch" type="application/wasm"></head>
+  <link rel="modulepreload" href="/seek/client-c633ffa4139bf482.js" crossorigin="anonymous" integrity="sha384-puEc0SUaUFHTSfJD2JYbvEJN0id6f2K7jwNb+pVBMT5LZFogYWyznt1R+ByzB+yL"><link rel="preload" href="/seek/client-c633ffa4139bf482_bg.wasm" crossorigin="anonymous" integrity="sha384-J40/7sOu3TKq5I9J36mbGvvXzRIe4VKdaP/Z287pv9tPKL5EGTL35/9SNDT2+ji+" as="fetch" type="application/wasm"></head>
   <body></body>
 </html>
