@@ -6,8 +6,8 @@
     <title>lightandseek</title>
     
 <script type="module">
-import init, * as bindings from '/seek/client-3797035922d0a98f.js';
-const wasm = await init({ module_or_path: '/seek/client-3797035922d0a98f_bg.wasm' });
+import init, * as bindings from '/seek/client-60be94a1e15a0ed1.js';
+const wasm = await init({ module_or_path: '/seek/client-60be94a1e15a0ed1_bg.wasm' });
 
 
 window.wasmBindings = bindings;
@@ -71,6 +71,8 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
         .mouse-only { display: none; }
         .touch-only { display: block; }
       }
+      .minimap { position: absolute; left: 12px; bottom: 44px; width: 168px; height: 168px; pointer-events: none; z-index: 1; }
+      @media (pointer: coarse) { .minimap { bottom: auto; top: 128px; width: 112px; height: 112px; } .mute { bottom: auto; top: 248px; } }
       .stick { position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.45); background: rgba(14, 18, 24, 0.25); pointer-events: none; }
       .stick .knob { position: absolute; width: 56px; height: 56px; margin: 32px 0 0 32px; border-radius: 50%; background: rgba(243, 239, 230, 0.7); pointer-events: none; }
       .jump { position: absolute; right: 28px; bottom: 44px; width: 92px; height: 92px; border-radius: 50%; font-size: 18px; font-weight: 700; background: rgba(80, 230, 255, 0.28); border: 2px solid rgba(80, 230, 255, 0.8); touch-action: none; }
@@ -85,12 +87,13 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       .snack .fill { display: block; height: 100%; background: #ffb347; }
       .to-lobby { position: absolute; top: 12px; right: 12px; z-index: 2; background: rgba(14, 18, 24, 0.78); }
       .results .to-lobby { position: static; margin-top: 12px; }
+      .mute { position: absolute; left: 12px; bottom: 8px; z-index: 2; padding: 4px 10px; font-size: 12px; background: rgba(14, 18, 24, 0.78); }
       .hint { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); margin: 0; font-size: 12px; opacity: 0.7; text-shadow: 0 1px 2px #000; }
       .toasts { position: absolute; top: 96px; left: 50%; transform: translateX(-50%); list-style: none; margin: 0; padding: 0; z-index: 2; }
       .toasts li { background: rgba(226, 72, 59, 0.92); color: #fff; padding: 6px 14px; border-radius: 8px; margin-bottom: 6px; text-align: center; }
       .status { position: absolute; right: 10px; bottom: 8px; font-size: 11px; opacity: 0.5; }
       .results h1 { font-size: 28px; }
     </style>
-  <link rel="modulepreload" href="/seek/client-3797035922d0a98f.js" crossorigin="anonymous" integrity="sha384-VQ8oisrErADBDgGqZjPMvFPrzvLEQlUgg4J6ZGirAlNMfZ8M/SfGVszgbpyX9HMX"><link rel="preload" href="/seek/client-3797035922d0a98f_bg.wasm" crossorigin="anonymous" integrity="sha384-MtRhidw55mc9vDeRKpAue3ju8Cox1eR9EfEEj3LA+vT4QjFvaV7fzkUC5faPZGYQ" as="fetch" type="application/wasm"></head>
+  <link rel="modulepreload" href="/seek/client-60be94a1e15a0ed1.js" crossorigin="anonymous" integrity="sha384-a8ENkcMFyH/H9cXZwfzrTsBRhU+NDPavkc8UqfDduYsbQH1rslb1iewu3aos1w1z"><link rel="preload" href="/seek/client-60be94a1e15a0ed1_bg.wasm" crossorigin="anonymous" integrity="sha384-6kzyTiQlg5udqsBpqWA4eqDWLyby89HRaVb+mUfuFlqbDimCKagJOdKekCQWv7vm" as="fetch" type="application/wasm"></head>
   <body></body>
 </html>
