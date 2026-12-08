@@ -31,6 +31,19 @@ cd ../lightandseek && scripts/deploy-web.sh
 
 Then commit and push here, as for lightdraw.
 
+`public/explore/` is the [lightandexplore](https://github.com/andrewyao/lightandexplore)
+client, built the same way by lightandexplore's `scripts/deploy-web.sh`. Its
+rooms, at `/explore/ws/{room}`, are a Worker in lightandexplore
+(`crates/cloudflare`), routed at `andrewyao.app/explore/ws/*`.
+
+## Update lightandexplore
+
+```sh
+cd ../lightandexplore && scripts/deploy-web.sh
+```
+
+Then commit and push here, as for lightdraw.
+
 `public/life/` is [lightlifesim](https://github.com/andrewyao/lightlifesim), a
 static Vite build copied here by lightlifesim's `scripts/deploy-web.sh`. It has
 no server part.
@@ -63,5 +76,5 @@ npm install
 npm run dev
 ```
 
-Opens on http://localhost:8787. Rooms don't run here, so `/draw/` and `/seek/`
+Opens on http://localhost:8787. Rooms don't run here, so `/draw/`, `/seek/` and `/explore/`
 can't join one.
