@@ -10,8 +10,9 @@ const ENTRANCE = { pos: new THREE.Vector3(0, 1.7, 12), look: new THREE.Vector3(0
 // `h` caps the picture's height so two landscape frames fit side by side on the back wall.
 const half = ROOM.w / 2;
 const SLOTS = [
-  { x: -half, z: 3, ry: Math.PI / 2 },
-  { x: -half, z: -5, ry: Math.PI / 2 },
+  { x: -half, z: 4.5, ry: Math.PI / 2 },
+  { x: -half, z: -2.5, ry: Math.PI / 2 },
+  { x: -half, z: -9.5, ry: Math.PI / 2 },
   { x: -3.54, z: ROOM.back, ry: 0, h: 1.8 },
   { x: 1.89, z: ROOM.back, ry: 0, h: 1.8 },
   { x: half, z: -11, ry: -Math.PI / 2 },
