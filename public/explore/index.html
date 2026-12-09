@@ -6,8 +6,8 @@
     <title>lightandexplore</title>
     
 <script type="module">
-import init, * as bindings from '/explore/client-4e955302eb447407.js';
-const wasm = await init({ module_or_path: '/explore/client-4e955302eb447407_bg.wasm' });
+import init, * as bindings from '/explore/client-7c116a67da5a5a45.js';
+const wasm = await init({ module_or_path: '/explore/client-7c116a67da5a5a45_bg.wasm' });
 
 
 window.wasmBindings = bindings;
@@ -227,6 +227,16 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       .pane .tabs .ico { width: 22px; height: 22px; }
       .pane .close { width: 32px; height: 32px; padding: 0; border: none; background: none; font-size: 28px; line-height: 1; color: var(--paper); }
       .pane-body { flex: 1; min-height: 0; overflow-y: auto; }
+      .switches { display: grid; gap: 12px; max-width: 520px; }
+      .switch { position: relative; display: flex; align-items: center; gap: 16px; padding: 12px 14px; border: 1px solid var(--bronze-lo); border-radius: 4px; background: rgba(127,233,255,0.05); cursor: pointer; }
+      .switch:hover { border-color: var(--bronze); }
+      .switch-text { flex: 1; display: grid; gap: 2px; }
+      .switch input { position: absolute; opacity: 0; pointer-events: none; }
+      .switch .track { position: relative; flex: none; width: 46px; height: 24px; border-radius: 12px; border: 1.5px solid var(--bronze-lo); background: rgba(8,30,48,0.6); transition: background 0.15s, border-color 0.15s; }
+      .switch .knob { position: absolute; top: 3px; left: 3px; width: 15px; height: 15px; border-radius: 50%; background: var(--muted); transition: transform 0.15s, background 0.15s, box-shadow 0.15s; }
+      .switch input:checked + .track { background: rgba(127,233,255,0.3); border-color: var(--bronze-hi); }
+      .switch input:checked + .track .knob { transform: translateX(22px); background: #f2fdff; box-shadow: 0 0 8px var(--holo); }
+      .switch input:focus-visible + .track { outline: 2px solid var(--bronze-hi); outline-offset: 2px; }
 
       .pane button { background: linear-gradient(rgba(160,225,255,0.2), rgba(160,225,255,0.07)); border: 1px solid var(--bronze-lo); border-radius: 3px; color: var(--paper); }
       .pane button:hover:not(:disabled) { background: linear-gradient(rgba(190,240,255,0.32), rgba(160,225,255,0.14)); border-color: var(--bronze); color: #fff; }
@@ -319,6 +329,6 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
         .orb .liquid, .xp span, .boss-bar span, .pm-bar span { transition: none; }
       }
     </style>
-  <link rel="modulepreload" href="/explore/client-4e955302eb447407.js" crossorigin="anonymous" integrity="sha384-4s9Lzxt5qit5PfjfX5BkEmzUmSBactrztAgP2tOPR3wI8aPUjNMyJ0IRKhlfkSpY"><link rel="preload" href="/explore/client-4e955302eb447407_bg.wasm" crossorigin="anonymous" integrity="sha384-Zppm69vGXSwf1K6sLonTbVjibb7bT1W68UF8KCfX/uikJJQinptg2iwhqtFifw0E" as="fetch" type="application/wasm"></head>
+  <link rel="modulepreload" href="/explore/client-7c116a67da5a5a45.js" crossorigin="anonymous" integrity="sha384-cxk50t/Chtw1hhnj2aFYA+yIhLSMBfTE/olgFGdb006Zot4WFVMnwiRMjuJy7u4A"><link rel="preload" href="/explore/client-7c116a67da5a5a45_bg.wasm" crossorigin="anonymous" integrity="sha384-YeYXHVg7hYc4t0YttZ9pL9ePDjzGvIVV8xhB48WSG3slsX9xQ/uuS9wLCG/xobeE" as="fetch" type="application/wasm"></head>
   <body></body>
 </html>
