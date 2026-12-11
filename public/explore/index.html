@@ -6,8 +6,8 @@
     <title>lightandexplore</title>
     
 <script type="module">
-import init, * as bindings from '/explore/client-b021d6b2fe41900e.js';
-const wasm = await init({ module_or_path: '/explore/client-b021d6b2fe41900e_bg.wasm' });
+import init, * as bindings from '/explore/client-8ce96f3f89dcd690.js';
+const wasm = await init({ module_or_path: '/explore/client-8ce96f3f89dcd690_bg.wasm' });
 
 
 window.wasmBindings = bindings;
@@ -17,6 +17,8 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
 
 </script>
     <!-- Each leg's creatures, fetched when the leg is near: see src/packs.rs. -->
+    
+    <!-- Each item turning round, baked by examples/icons.rs. -->
     
     <style>
       :root {
@@ -253,6 +255,10 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
 
       .tile { position: relative; display: grid; place-items: center; width: 54px; height: 54px; box-sizing: border-box; border: 1px solid color-mix(in srgb, var(--grade, var(--holo)) 75%, transparent); border-radius: 3px; background: linear-gradient(rgba(175,230,255,0.26), rgba(120,190,235,0.08)); color: var(--grade, var(--paper)); box-shadow: inset 0 0 10px color-mix(in srgb, var(--grade, #7fe9ff) 22%, transparent); }
       .tile .ico { width: 30px; height: 30px; filter: drop-shadow(0 0 3px rgba(0,0,0,0.6)); }
+      /* A strip of frames, the item turning once round: see examples/icons.rs. */
+      .turn { position: absolute; inset: 1px; background: no-repeat 0 0 / calc(var(--frames) * 100%) 100%; animation: turn 6s steps(var(--frames), jump-none) infinite; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.55)); }
+      @keyframes turn { to { background-position-x: 100%; } }
+      .card header .tile { width: 84px; height: 84px; flex: none; }
       .tile.ghost { color: rgba(200,240,255,0.32); border-style: dashed; border-color: var(--bronze-lo); background: rgba(127,233,255,0.04); box-shadow: none; }
       .tile.picked { background: linear-gradient(rgba(215,248,255,0.55), rgba(150,220,250,0.3)); border-color: #fff; box-shadow: 0 0 12px rgba(127,233,255,0.8); }
       .tile-lv { position: absolute; top: 1px; left: 4px; font-size: 10px; color: var(--paper); }
@@ -327,11 +333,12 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
         .system { left: 50%; top: 18%; transform: translateX(-50%); max-width: calc(100% - 28px); animation: none; }
       }
       @media (prefers-reduced-motion: reduce) {
+        .turn { animation: none; }
         .banner, .system, .pane { animation: none; }
         .hurt { animation: none; opacity: 0; }
         .orb .liquid, .xp span, .boss-bar span, .pm-bar span { transition: none; }
       }
     </style>
-  <link rel="modulepreload" href="/explore/client-b021d6b2fe41900e.js" crossorigin="anonymous" integrity="sha384-cKz3gWjaguDX1G6p6WEWp0F0l5E7CpkFvsaNibBWopm4Gy+Ww2h41ev94+in4MiD"><link rel="preload" href="/explore/client-b021d6b2fe41900e_bg.wasm" crossorigin="anonymous" integrity="sha384-Doi7hY1x69/3EJXXHBjCaOIrz3STuGWuNpzM4lcWWoBG8qH6CXdG7ep9B1kvSBcS" as="fetch" type="application/wasm"></head>
+  <link rel="modulepreload" href="/explore/client-8ce96f3f89dcd690.js" crossorigin="anonymous" integrity="sha384-OWACx8MIupE+qf4OxxM8kuhMFBqvrKd5FwEMBWhiCFm9WLRo+sFCLsqtgUo5Wwsf"><link rel="preload" href="/explore/client-8ce96f3f89dcd690_bg.wasm" crossorigin="anonymous" integrity="sha384-wUL+K4myepJTt3BdgLu037Kth9IP7JYgl8hQBtF0EWULYULIEp7qaLCH7hkx53Zc" as="fetch" type="application/wasm"></head>
   <body></body>
 </html>
