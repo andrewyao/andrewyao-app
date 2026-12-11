@@ -6,8 +6,8 @@
     <title>lightandexplore</title>
     
 <script type="module">
-import init, * as bindings from '/explore/client-d22edd52bb6f1dc.js';
-const wasm = await init({ module_or_path: '/explore/client-d22edd52bb6f1dc_bg.wasm' });
+import init, * as bindings from '/explore/client-234267ace31816e6.js';
+const wasm = await init({ module_or_path: '/explore/client-234267ace31816e6_bg.wasm' });
 
 
 window.wasmBindings = bindings;
@@ -16,7 +16,8 @@ window.wasmBindings = bindings;
 dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
 
 </script>
-    <!-- Each leg's creatures, fetched when the leg is near: see src/packs.rs. -->
+    <!-- The people, animals, and models, fetched apart from the wasm (src/assets.rs),
+         and each leg's creatures, fetched when the leg is near (src/packs.rs). -->
     
     <!-- Each item turning round, baked by examples/icons.rs. -->
     
@@ -317,6 +318,7 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       .toasts { position: absolute; left: 14px; bottom: 150px; list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-width: 380px; pointer-events: none; }
       .toasts li { padding: 5px 10px; font-size: 13px; background: rgba(20,24,34,0.82); border-left: 2px solid var(--bronze); }
       .status { position: absolute; left: 14px; bottom: 10px; font-size: 11px; color: var(--muted); opacity: 0.6; }
+      .status .perf { font-variant-numeric: tabular-nums; color: var(--paper); }
 
       @media (max-width: 760px) {
         .orb { width: 80px; height: 80px; }
@@ -339,6 +341,6 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
         .orb .liquid, .xp span, .boss-bar span, .pm-bar span { transition: none; }
       }
     </style>
-  <link rel="modulepreload" href="/explore/client-d22edd52bb6f1dc.js" crossorigin="anonymous" integrity="sha384-NP5B9DD2L1BnklSMZp4/Kfm7yDT5MbTRR8RNbmqsfJZEjaCJqpbJvZt5k7WZudlh"><link rel="preload" href="/explore/client-d22edd52bb6f1dc_bg.wasm" crossorigin="anonymous" integrity="sha384-B4KBiyKgwvQSD7QHbBeKnnNdzugMIcGl5wapbd6XdfLQj+RLDXOwvHghDLV31Pmh" as="fetch" type="application/wasm"></head>
+  <link rel="modulepreload" href="/explore/client-234267ace31816e6.js" crossorigin="anonymous" integrity="sha384-0h+6QeLvubUjwFCmNcoY1KyXFeG6udBJUE+fpQejkarodtL0mVCSoLX3nQFAAjeV"><link rel="preload" href="/explore/client-234267ace31816e6_bg.wasm" crossorigin="anonymous" integrity="sha384-Y9kBFUazXbdZ5U6RhHmpsTCJwb2zzV483hQComLBsBb4FMLfJy13Jjo/scpR+95v" as="fetch" type="application/wasm"></head>
   <body></body>
 </html>
