@@ -6,8 +6,8 @@
     <title>lightdraw</title>
     
 <script type="module">
-import init, * as bindings from '/draw/client-7310fec48766856d.js';
-const wasm = await init({ module_or_path: '/draw/client-7310fec48766856d_bg.wasm' });
+import init, * as bindings from '/draw/client-775c71a27d75829c.js';
+const wasm = await init({ module_or_path: '/draw/client-775c71a27d75829c_bg.wasm' });
 
 
 window.wasmBindings = bindings;
@@ -25,15 +25,27 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       button:hover { border-color: rgba(160, 240, 255, 0.8); }
       button.on { background: rgba(40, 160, 200, 0.45); color: #fff; border-color: #7ff; }
       button:disabled { opacity: 0.4; cursor: default; }
-      .toolbar { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; max-width: calc(100% - 32px); }
-      .toolbar .sep { width: 10px; }
+      .toolbar { position: absolute; top: 10px; left: 16px; right: 16px; display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; justify-content: center; pointer-events: none; }
+      .toolbar > * { pointer-events: auto; }
+      .toolbar .group { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 3px 6px 5px; border: 1px solid rgba(120, 220, 255, 0.18); border-radius: 6px; background: rgba(0, 18, 26, 0.6); }
+      .toolbar .caption { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.55; }
+      .toolbar .row { display: flex; gap: 4px; }
+      .toolbar .segmented { display: flex; }
+      .toolbar .segmented > * { border-radius: 0; margin-left: -1px; }
+      .toolbar .segmented > :first-child { border-radius: 4px 0 0 4px; margin-left: 0; }
+      .toolbar .segmented > :last-child { border-radius: 0 4px 4px 0; }
+      .toolbar select { background: rgba(10, 40, 55, 0.85); color: #9ef; border: 1px solid rgba(120, 220, 255, 0.35); font: inherit; padding: 0 4px; cursor: pointer; }
       .toolbar kbd { margin-left: 6px; font: inherit; font-size: 0.8em; opacity: 0.55; }
+      .palette { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 4px; padding: 5px; border: 1px solid rgba(120, 220, 255, 0.18); border-radius: 6px; background: rgba(0, 18, 26, 0.6); }
+      .palette button { position: relative; width: 32px; height: 32px; padding: 0; display: grid; place-items: center; }
+      .palette svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; }
+      .palette kbd { position: absolute; right: 2px; bottom: 0; font: inherit; font-size: 8px; opacity: 0.6; }
       .room { position: absolute; left: 12px; bottom: 10px; background: rgba(0, 20, 30, 0.6); padding: 6px 10px; border-radius: 4px; }
       .peers { list-style: none; margin: 4px 0 0; padding: 0; }
       .panel { position: absolute; top: 52px; max-height: calc(100% - 72px); overflow-y: auto; background: rgba(0, 18, 26, 0.88); border: 1px solid rgba(120, 220, 255, 0.25); border-radius: 6px; padding: 8px 12px; width: 260px; }
       .panel h3 { margin: 0 0 8px; font-size: 14px; }
       .panel h4 { margin: 10px 0 4px; font-size: 12px; opacity: 0.7; }
-      .library { left: 12px; }
+      .library { left: 62px; }
       .library ul { list-style: none; margin: 0; padding: 0; }
       .library li { padding: 4px 6px; border-radius: 3px; cursor: grab; }
       .library li:hover { background: rgba(40, 160, 200, 0.3); }
@@ -49,6 +61,6 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       .slider output { text-align: right; font-variant-numeric: tabular-nums; }
       .text-edit { position: absolute; box-sizing: border-box; background: rgba(0, 30, 40, 0.8); color: #dff; border: 1px solid #7ff; font: 14px system-ui, sans-serif; resize: none; outline: none; padding: 4px; }
     </style>
-  <link rel="modulepreload" href="/draw/client-7310fec48766856d.js" crossorigin="anonymous" integrity="sha384-unxxOXkef49qnXQOI9Rvt5wR+M6bbCvR5gIcndmm70RXQbNqDPwpL31SX93s17wH"><link rel="preload" href="/draw/client-7310fec48766856d_bg.wasm" crossorigin="anonymous" integrity="sha384-ntrHHLjNeG1BaNWUIobJDw2F3OQWWuqIjH6E9mFAUJhm0elXHqCOtjTdffkbVw0R" as="fetch" type="application/wasm"></head>
+  <link rel="modulepreload" href="/draw/client-775c71a27d75829c.js" crossorigin="anonymous" integrity="sha384-wOFM+pQtrWOpKygLCSHFi1wSAGDB4P7kgbUFAPr0Li5f/975KR00NkSrKiIoVyXG"><link rel="preload" href="/draw/client-775c71a27d75829c_bg.wasm" crossorigin="anonymous" integrity="sha384-tGHNTscJW36yukdrSPrPf1VHp+E20loyElzudKAIzWWjOClV4GvaHY2agT496OEE" as="fetch" type="application/wasm"></head>
   <body></body>
 </html>
