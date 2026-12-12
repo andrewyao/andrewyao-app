@@ -1,1 +1,74 @@
-if(!self.define){let e,s={};const i=(i,n)=>(i=new URL(i+".js",n).href,s[i]||new Promise(s=>{if("document"in self){const e=document.createElement("script");e.src=i,e.onload=s,document.head.appendChild(e)}else e=i,importScripts(i),s()}).then(()=>{let e=s[i];if(!e)throw new Error(`Module ${i} didn’t register its module`);return e}));self.define=(n,r)=>{const t=e||("document"in self?document.currentScript.src:"")||location.href;if(s[t])return;let o={};const l=e=>i(e,t),u={module:{uri:t},exports:o,require:l};s[t]=Promise.all(n.map(e=>u[e]||l(e))).then(e=>(r(...e),o))}}define(["./workbox-9c191d2f"],function(e){"use strict";self.skipWaiting(),e.clientsClaim(),e.precacheAndRoute([{url:"index.html",revision:"2921b9389b5e108ac7c511f2b120a6e5"},{url:"assets/workbox-window.prod.es5-Bd17z0YL.js",revision:null},{url:"assets/virtual_pwa-register-DruSMiH1.js",revision:null},{url:"assets/index-CyVu8AII.js",revision:null},{url:"assets/index-C9Bt1Mg6.css",revision:null},{url:"icon.svg",revision:"d64c8a75136487332558ef22ea80758e"},{url:"manifest.webmanifest",revision:"a28f1a7c38515adc76e1a094f10b3d1d"}],{}),e.cleanupOutdatedCaches(),e.registerRoute(new e.NavigationRoute(e.createHandlerBoundToURL("index.html")))});
+// Makes LifeSim open offline and load fast the second time.
+//
+// The page itself is network-first, so a deploy shows up on the next visit.
+// Everything else it loads (the hashed wasm and js, the `?v=<hash>` assets,
+// the icons) never changes at a URL, so it is cache-first. The room list
+// and the room sockets are live and pass straight through.
+//
+// scripts/deploy-web.sh stamps VERSION; a new one installs, takes over, and
+// drops every older cache, the TS app's workbox caches included.
+
+const VERSION = "dd5a6d6";
+const CACHE = `lifesim-${VERSION}`;
+
+self.addEventListener("install", () => self.skipWaiting());
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    (async () => {
+      const names = await caches.keys();
+      // A page still running the TS app would keep running it until a reload.
+      const fromWorkbox = names.some((n) => n.startsWith("workbox-"));
+      await Promise.all(names.filter((n) => n !== CACHE).map((n) => caches.delete(n)));
+      await self.clients.claim();
+      if (fromWorkbox) {
+        const windows = await self.clients.matchAll({ type: "window" });
+        windows.forEach((w) => w.navigate(w.url));
+      }
+    })(),
+  );
+});
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  const url = new URL(req.url);
+  const scope = new URL(self.registration.scope);
+  if (req.method !== "GET" || url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) {
+    return;
+  }
+  const rest = url.pathname.slice(scope.pathname.length);
+  if (rest === "rooms" || rest.startsWith("ws/")) {
+    return;
+  }
+  event.respondWith(req.mode === "navigate" ? networkFirst(req) : cacheFirst(req));
+});
+
+async function networkFirst(req) {
+  const cache = await caches.open(CACHE);
+  try {
+    const res = await fetch(req);
+    if (res.ok) {
+      await cache.put(req, res.clone());
+    }
+    return res;
+  } catch (err) {
+    const hit = await cache.match(req, { ignoreSearch: true });
+    if (hit) {
+      return hit;
+    }
+    throw err;
+  }
+}
+
+async function cacheFirst(req) {
+  const cache = await caches.open(CACHE);
+  const hit = await cache.match(req);
+  if (hit) {
+    return hit;
+  }
+  const res = await fetch(req);
+  if (res.ok) {
+    await cache.put(req, res.clone());
+  }
+  return res;
+}
