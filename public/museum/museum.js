@@ -61,7 +61,7 @@ function start() {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0e0c0a);
-  const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
+  const camera = new THREE.PerspectiveCamera(60, 1, 0.5, 100);
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
   buildRoom(scene, maxAniso);
@@ -295,7 +295,7 @@ function hang(scene, ex, slot, maxAniso) {
     new THREE.PlaneGeometry(PLAQUE.w, PLAQUE.h),
     new THREE.MeshBasicMaterial({ map: plaqueTexture(ex, maxAniso), toneMapped: false }),
   );
-  plaque.position.set(plaqueX, -0.25, 0.011);
+  plaque.position.set(plaqueX, -0.25, 0.02);
   const plaqueBack = new THREE.Mesh(
     new THREE.BoxGeometry(PLAQUE.w, PLAQUE.h, 0.02),
     new THREE.MeshStandardMaterial({ color: 0xe8e0d2, roughness: 0.8 }),
