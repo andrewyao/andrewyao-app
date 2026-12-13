@@ -20,8 +20,8 @@
     </script>
     
 <script type="module">
-import init, * as bindings from '/life/client-8e44707d3a834a0e.js';
-const wasm = await init({ module_or_path: '/life/client-8e44707d3a834a0e_bg.wasm' });
+import init, * as bindings from '/life/client-dc49ecfc64b0dab.js';
+const wasm = await init({ module_or_path: '/life/client-dc49ecfc64b0dab_bg.wasm' });
 
 
 window.wasmBindings = bindings;
@@ -78,6 +78,10 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       .players li.away { opacity: 0.5; }
       .warp { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--panel); padding: 18px 22px; border-radius: 18px; text-align: center; min-width: 300px; }
       .warp h2 { margin: 0 0 12px; }
+      .trip { position: absolute; left: 50%; top: 64px; transform: translateX(-50%); background: var(--panel); padding: 8px 10px 8px 18px; border-radius: 999px; display: flex; gap: 14px; align-items: center; white-space: nowrap; }
+      .trip p { margin: 0; font-size: 17px; font-weight: 700; }
+      .trip p.faster { margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--muted); }
+      .trip .left { margin-left: 6px; font-size: 14px; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
       .places { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin-bottom: 12px; }
       .places button { padding: 12px 8px; font-size: 16px; display: flex; gap: 8px; align-items: center; justify-content: center; }
       .places b { color: var(--accent); }
@@ -133,6 +137,6 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       .players .join { padding: 1px 8px; font-size: 12px; }
       @media (pointer: coarse) { .hint { display: none; } }
     </style>
-  <link rel="modulepreload" href="/life/client-8e44707d3a834a0e.js" crossorigin="anonymous" integrity="sha384-WiwzPVqPA/BqsZasEkyOyNoGITsKtGvhMDmqe07gwQSZpBa+r06OZbnLqp2FzJu4"><link rel="preload" href="/life/client-8e44707d3a834a0e_bg.wasm" crossorigin="anonymous" integrity="sha384-lX9Vq34HJ5YFozH90SN6qCXQQPGAazEt3P8l8mhW3hYYVjzyKytLC91Xs/Ag2RCz" as="fetch" type="application/wasm"></head>
+  <link rel="modulepreload" href="/life/client-dc49ecfc64b0dab.js" crossorigin="anonymous" integrity="sha384-jR/7004L+umkAvrkgKfymbwD886xTJxbqbt1lPG8zAM1NvIItT9VzXdWGjKifcC8"><link rel="preload" href="/life/client-dc49ecfc64b0dab_bg.wasm" crossorigin="anonymous" integrity="sha384-eQDg1lLdKwEga9wdpKUU6LDvhqkTFh1bzWbbpaya+MRNbVwfj4EEgwqIvKa/8tbo" as="fetch" type="application/wasm"></head>
   <body></body>
 </html>
