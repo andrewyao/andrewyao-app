@@ -338,7 +338,10 @@ function plaqueTexture(ex, maxAniso) {
   g.strokeRect(3, 3, W - 6, H - 6);
 
   g.fillStyle = "#1d1711";
-  g.font = "600 64px Georgia, 'Times New Roman', serif";
+  // Long names shrink to fit the plaque's width.
+  let size = 64;
+  do g.font = `600 ${size}px Georgia, 'Times New Roman', serif`;
+  while (g.measureText(ex.name).width > W - 2 * pad && --size > 32);
   g.fillText(ex.name, pad, pad + 56);
 
   g.fillStyle = "#8a6a2e";
