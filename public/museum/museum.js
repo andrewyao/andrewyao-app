@@ -15,9 +15,10 @@ const SLOTS = [
   { x: -half, z: -9.5, ry: Math.PI / 2 },
   { x: -3.54, z: ROOM.back, ry: 0, h: 1.8 },
   { x: 1.89, z: ROOM.back, ry: 0, h: 1.8 },
-  { x: half, z: -11, ry: -Math.PI / 2 },
-  { x: half, z: -4, ry: -Math.PI / 2 },
-  { x: half, z: 3, ry: -Math.PI / 2 },
+  { x: half, z: -11.8, ry: -Math.PI / 2 },
+  { x: half, z: -6, ry: -Math.PI / 2 },
+  { x: half, z: -0.2, ry: -Math.PI / 2 },
+  { x: half, z: 5.6, ry: -Math.PI / 2 },
 ];
 
 const PLAQUE = { w: 1.2, h: 1.5, gap: 0.45 };
