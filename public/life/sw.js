@@ -8,7 +8,7 @@
 // scripts/deploy-web.sh stamps VERSION; a new one installs, takes over, and
 // drops every older cache, the TS app's workbox caches included.
 
-const VERSION = "25025de";
+const VERSION = "d93f132";
 const CACHE = `lifesim-${VERSION}`;
 
 self.addEventListener("install", () => self.skipWaiting());
