@@ -19,6 +19,9 @@
       nav a { background: var(--accent); border-color: var(--accent); color: #1a140c; font-weight: 600; }
       nav button:hover, nav button:focus-visible { border-color: var(--accent); outline: none; }
       nav a:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+      nav a.secondary { background: var(--panel); border-color: var(--line); color: var(--text); font-weight: 400; }
+      nav a.secondary:hover { border-color: var(--accent); }
+      nav a[hidden] { display: none; }
       body:not(.focused) nav.hud, body.focused header p { display: none; }
       #fullscreen { position: fixed; z-index: 1; top: 16px; right: 16px; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); backdrop-filter: blur(8px); color: var(--text); cursor: pointer; }
       #fullscreen:hover, #fullscreen:focus-visible { border-color: var(--accent); outline: none; }
@@ -40,10 +43,12 @@
       body:not(.room) main { width: min(880px, 100% - 48px); margin: 0 auto; padding: 64px 0; }
       body:not(.room) main::before { content: "Andrew Yao"; display: block; margin-bottom: 32px; font: 600 28px Georgia, serif; }
       body:not(.room) #exhibits { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 16px; }
-      body:not(.room) #exhibits a { display: block; height: 100%; padding: 16px; border: 1px solid var(--line); border-radius: 12px; color: inherit; text-decoration: none; }
-      body:not(.room) #exhibits a:hover { border-color: var(--accent); }
-      #exhibits img { display: block; width: 100%; max-height: 220px; object-fit: cover; object-position: top; border-radius: 6px; }
-      body.room #exhibits img { display: none; }
+      body:not(.room) #exhibits li { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; }
+      body:not(.room) #exhibits li:has(> a:first-child:hover) { border-color: var(--accent); }
+      body:not(.room) #exhibits li > a:first-child { display: block; flex: 1; padding: 16px; color: inherit; text-decoration: none; }
+      #exhibits a.source { margin: -4px 16px 16px; color: var(--accent); font-size: 14px; }
+      #exhibits img, #exhibits video { display: block; width: 100%; max-height: 220px; object-fit: cover; object-position: top; border-radius: 6px; }
+      body.room #exhibits img, body.room #exhibits video { display: none; }
       #exhibits h2 { margin: 12px 0 0; font-size: 18px; }
       #exhibits small { color: var(--accent); }
       #exhibits p { margin: 4px 0 0; color: var(--dim); }
@@ -72,19 +77,22 @@
     <nav class="hud" aria-label="Exhibit">
       <button id="back" type="button">&larr; Back to room</button>
       <a id="open" href="/">Open</a>
+      <a id="github" class="secondary" href="/" hidden>GitHub ↗</a>
     </nav>
     <main>
       <!-- Order is the walk around the room: left wall front to back, back wall, right wall back to front. -->
       <ul id="exhibits">
-        <li id="lightphotos" data-built="June 2026" data-open="Open lightphotos.app">
+        <!-- exhibits:start -->
+        <li id="lightphotos" data-built="June 2026" data-open="Open lightphotos.app" data-github="https://github.com/andrewyao/lightphotos" data-video="/museum/lightphotos.mp4">
           <a href="https://lightphotos.app">
             <img src="/museum/lightphotos.jpg" width="1280" height="800" alt="" loading="lazy" />
             <h2>LightPhotos</h2>
             <small>Built June 2026</small>
             <p>A free, open-source Lightroom alternative. Cull, rate and edit photos, including camera RAW, without your photos leaving your computer.</p>
           </a>
+          <a class="source" href="https://github.com/andrewyao/lightphotos">Source on GitHub</a>
         </li>
-        <li id="lightdisks" data-built="September 2026" data-open="Source on GitHub">
+        <li id="lightdisks" data-built="September 2026" data-open="Source on GitHub" data-github="https://github.com/andrewyao/lightdisks">
           <a href="https://github.com/andrewyao/lightdisks">
             <img src="/museum/lightdisks.jpg" width="1280" height="852" alt="" loading="lazy" />
             <h2>lightdisks</h2>
@@ -92,7 +100,7 @@
             <p>A disk usage treemap. Scan a folder and see at a glance where your disk space goes.</p>
           </a>
         </li>
-        <li id="lightchess" data-built="October 2026" data-open="Source on GitHub">
+        <li id="lightchess" data-built="October 2026" data-open="Source on GitHub" data-github="https://github.com/andrewyao/lightchess">
           <a href="https://github.com/andrewyao/lightchess">
             <img src="/museum/lightchess.jpg" width="1280" height="800" alt="" loading="lazy" />
             <h2>lightchess</h2>
@@ -100,47 +108,52 @@
             <p>Replay finished chess.com games move by move, with Claude analyzing the moves.</p>
           </a>
         </li>
-        <li id="lightandexplore" data-built="December 2026" data-open="Open lightandexplore">
+        <li id="lightandexplore" data-built="December 2026" data-open="Open lightandexplore" data-github="https://github.com/andrewyao/lightandexplore">
           <a href="/explore/">
             <img src="/museum/lightandexplore.jpg" width="2560" height="1600" alt="" loading="lazy" />
             <h2>Light &amp; Explore</h2>
             <small>Built December 2026</small>
             <p>A co-op action RPG in the browser. Gather a party, travel an endless road of towns, beat the guardians and forge your blade.</p>
           </a>
+          <a class="source" href="https://github.com/andrewyao/lightandexplore">Source on GitHub</a>
         </li>
-        <li id="lightandseek" data-built="November 2026" data-open="Open lightandseek">
+        <li id="lightandseek" data-built="November 2026" data-open="Open lightandseek" data-github="https://github.com/andrewyao/lightandseek">
           <a href="/seek/">
             <img src="/museum/lightandseek.jpg" width="1280" height="800" alt="" loading="lazy" />
             <h2>Light &amp; Seek</h2>
             <small>Built November 2026</small>
             <p>Multiplayer hide-and-seek in the browser. Share a room link, pick a map, and hide from the seeker or hunt everyone down.</p>
           </a>
+          <a class="source" href="https://github.com/andrewyao/lightandseek">Source on GitHub</a>
         </li>
-        <li id="lightandxmas" data-built="December 2026" data-open="Open lightandxmas">
+        <li id="lightandxmas" data-built="December 2026" data-open="Open lightandxmas" data-github="https://github.com/andrewyao/lightandxmas">
           <a href="/xmas/">
             <img src="/museum/lightandxmas.jpg" width="1280" height="800" alt="" loading="lazy" />
             <h2>Light &amp; Christmas</h2>
             <small>Built December 2026</small>
             <p>Christmas freeze-tag in a toy-sized living room. Fly Santa's sleigh and tag the gingerbread men, candy canes and elves, while the hiders sneak back to the tree to thaw their friends.</p>
           </a>
+          <a class="source" href="https://github.com/andrewyao/lightandxmas">Source on GitHub</a>
         </li>
-        <li id="lightlifesim" data-built="November 2026" data-open="Open lightlifesim">
+        <li id="lightlifesim" data-built="November 2026" data-open="Open lightlifesim" data-github="https://github.com/andrewyao/lightlifesim">
           <a href="/life/">
             <img src="/museum/lightlifesim.jpg" width="2560" height="1600" alt="" loading="lazy" />
             <h2>Light Life Simulator</h2>
             <small>Built November 2026</small>
             <p>A 3D life sim for teens. Plan each day, grow five attributes and face real choices like parties, peer pressure and money. Every mistake teaches a life lesson. In English and Chinese.</p>
           </a>
+          <a class="source" href="https://github.com/andrewyao/lightlifesim">Source on GitHub</a>
         </li>
-        <li id="lightdraw" data-built="November 2026" data-open="Open lightdraw">
+        <li id="lightdraw" data-built="November 2026" data-open="Open lightdraw" data-github="https://github.com/andrewyao/lightdraw">
           <a href="/draw/">
             <img src="/museum/lightdraw.jpg" width="2560" height="1600" alt="" loading="lazy" />
             <h2>LightDraw</h2>
             <small>Built November 2026</small>
             <p>A shared 3D whiteboard. Draw, extrude and connect shapes in 3D with others in real time, then present it as a glowing hologram.</p>
           </a>
+          <a class="source" href="https://github.com/andrewyao/lightdraw">Source on GitHub</a>
         </li>
-        <li id="lightremote" data-built="November 2026" data-open="Source on GitHub">
+        <li id="lightremote" data-built="November 2026" data-open="Source on GitHub" data-github="https://github.com/andrewyao/lightremote">
           <a href="https://github.com/andrewyao/lightremote">
             <img src="/museum/lightremote.jpg" width="600" height="1304" alt="" loading="lazy" style="object-position: center" />
             <h2>LightRemote</h2>
@@ -148,6 +161,7 @@
             <p>An iPhone remote for Sony cameras over Wi-Fi: live view, exposure controls, shutter and a gallery of your shots.</p>
           </a>
         </li>
+        <!-- exhibits:end -->
       </ul>
     </main>
     <script type="module" src="/museum/museum.js"></script>

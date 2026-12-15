@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Runs each project's scripts/deploy-web.sh (from its sibling checkout), commits
-# what it wrote into public/<name> as "New release for <name>", then pushes once.
+# what it wrote into public/<name> as "New release for <name>", rebuilds the
+# museum from every project's showcase/ folder (scripts/sync-museum.mjs), then
+# pushes once.
 #
 #   scripts/deploy-all.sh              # every project below
 #   scripts/deploy-all.sh seek xmas    # just these
@@ -50,12 +52,7 @@ for name in "$@"; do
   TARGETS+=("$name")
 done
 
-if ((${#TARGETS[@]} == 0)); then
-  echo "==> Nothing to deploy"
-  exit 0
-fi
-
-for name in "${TARGETS[@]}"; do
+for name in ${TARGETS[@]+"${TARGETS[@]}"}; do
   repo="$(repo_for "$name")"
   echo "==> [$name] $repo/scripts/deploy-web.sh"
   ANDREWYAO_APP_DIR="$SITE_DIR" "$PARENT/$repo/scripts/deploy-web.sh"
@@ -68,6 +65,20 @@ for name in "${TARGETS[@]}"; do
     echo "==> [$name] committed"
   fi
 done
+
+MUSEUM_FILES=(public/index.html public/museum)
+if [[ -n "$(git -C "$SITE_DIR" status --porcelain -- "${MUSEUM_FILES[@]}")" ]]; then
+  echo "error: uncommitted changes in the museum; commit or discard them first" >&2
+  exit 1
+fi
+node "$SITE_DIR/scripts/sync-museum.mjs"
+git -C "$SITE_DIR" add -A -- "${MUSEUM_FILES[@]}"
+if git -C "$SITE_DIR" diff --cached --quiet -- "${MUSEUM_FILES[@]}"; then
+  echo "==> [museum] no changes"
+else
+  git -C "$SITE_DIR" commit -q -m "Update museum from projects" -- "${MUSEUM_FILES[@]}"
+  echo "==> [museum] committed"
+fi
 
 echo "==> Pushing"
 git -C "$SITE_DIR" push

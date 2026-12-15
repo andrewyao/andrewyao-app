@@ -34,11 +34,27 @@ const exhibits = [...document.querySelectorAll("#exhibits > li")].map((li) => {
     openLabel: li.dataset.open,
     description: li.querySelector("p").textContent.trim(),
     href: li.querySelector("a").href,
+    github: li.dataset.github,
+    video: reducedMotion ? undefined : li.dataset.video,
     src: img.getAttribute("src"),
     aspect: +img.getAttribute("width") / +img.getAttribute("height"),
     link: li.querySelector("a"),
   };
 });
+
+// Phones and no-WebGL get the list; there, an exhibit's movie plays in place of its screenshot.
+function showListVideos() {
+  for (const ex of exhibits) {
+    if (!ex.video) continue;
+    const img = document.querySelector(`#${ex.id} img`);
+    const video = Object.assign(document.createElement("video"), {
+      src: ex.video, poster: ex.src, muted: true, loop: true, autoplay: true, playsInline: true,
+    });
+    video.setAttribute("aria-hidden", "true");
+    video.style.cssText = img.style.cssText;
+    img.replaceWith(video);
+  }
+}
 
 // index.html's inline script already chose the room or, on phones, the list.
 let renderer;
@@ -51,6 +67,7 @@ if (document.body.classList.contains("room")) {
   }
 }
 if (renderer) start();
+else showListVideos();
 
 function start() {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -108,6 +125,7 @@ function start() {
   let focused = null;
   const backBtn = document.getElementById("back");
   const openLink = document.getElementById("open");
+  const githubLink = document.getElementById("github");
 
   function sync() {
     const id = decodeURIComponent(location.hash.slice(1));
@@ -116,6 +134,8 @@ function start() {
     if (focused) {
       openLink.href = focused.ex.href;
       openLink.textContent = `${focused.ex.openLabel} ↗`;
+      githubLink.href = focused.ex.github;
+      githubLink.hidden = focused.ex.github === focused.ex.href;
     }
     moveTo(focused ? frameFor(focused) : ENTRANCE);
   }
@@ -274,6 +294,19 @@ function hang(scene, ex, slot, maxAniso) {
     new THREE.PlaneGeometry(pw, ph),
     new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }),
   );
+  // The screenshot hangs until the movie is playing, then the movie replaces it.
+  if (ex.video) {
+    const video = Object.assign(document.createElement("video"), {
+      src: ex.video, muted: true, loop: true, playsInline: true, crossOrigin: "anonymous",
+    });
+    video.addEventListener("playing", () => {
+      const vt = new THREE.VideoTexture(video);
+      vt.colorSpace = THREE.SRGBColorSpace;
+      picture.material.map = vt;
+      picture.material.needsUpdate = true;
+    }, { once: true });
+    video.play().catch(() => {});
+  }
   picture.position.z = 0.09;
   picture.userData.id = ex.id;
 
@@ -357,6 +390,8 @@ function plaqueTexture(ex, maxAniso) {
   }
 
   g.fillStyle = "#8a6a2e";
+  g.font = "24px system-ui, sans-serif";
+  g.fillText(ex.github.replace(/^https:\/\//, ""), pad, H - pad - 44);
   g.font = "italic 26px Georgia, serif";
   g.fillText("Click the picture to open →", pad, H - pad);
 

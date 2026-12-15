@@ -59,9 +59,22 @@ Then commit and push here.
 ## The museum
 
 `public/index.html` is a 3D gallery (Three.js, `public/museum/museum.js`). Each
-app is a framed screenshot from `public/museum/*.jpg`, with a plaque built from
-its entry in the page's `#exhibits` list. That list is also the page on phones and when WebGL
-isn't available. To add an app, add an `<li>` there and a slot in `SLOTS`.
+app is a framed screenshot (or a short movie) from `public/museum/`, with a
+plaque built from its entry in the page's `#exhibits` list. That list is also
+the page on phones and when WebGL isn't available.
+
+Each project owns its exhibit, in a `showcase/` folder in its own repo:
+`showcase.json` (title, built, description, GitHub and open links),
+`screenshot.jpg` and an optional `demo.mp4`. `scripts/sync-museum.mjs` copies
+them in and rewrites the `#exhibits` list, and `scripts/deploy-all.sh` runs it
+on every rebuild. Don't edit the list by hand.
+
+```sh
+node scripts/sync-museum.mjs
+```
+
+To add an app, give it a `showcase/` folder, add it to `ORDER` in
+`sync-museum.mjs` and add a slot in `SLOTS`.
 
 Three.js is vendored as one file. After bumping `three` in `package.json`:
 
