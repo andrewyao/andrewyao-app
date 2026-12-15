@@ -16,6 +16,7 @@ PARENT="$(dirname "$SITE_DIR")"
 
 # <name under public/> <sibling checkout>
 PROJECTS=(
+  "cricket lightcricket"
   "draw    lightdraw"
   "explore lightandexplore"
   "life    lightlifesim"

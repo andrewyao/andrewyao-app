@@ -56,6 +56,18 @@ cd ../lightlifesim && scripts/deploy-web.sh
 
 Then commit and push here.
 
+`public/cricket/` is [lightcricket](https://github.com/andrewyao/lightcricket),
+a static trunk build copied here by lightcricket's `scripts/deploy-web.sh`. It
+has no server part.
+
+## Update lightcricket
+
+```sh
+cd ../lightcricket && scripts/deploy-web.sh
+```
+
+Then commit and push here.
+
 ## The museum
 
 `public/index.html` is a 3D gallery (Three.js, `public/museum/museum.js`). Each

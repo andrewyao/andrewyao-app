@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
 const ORDER = [
   "lightphotos",
   "lightandxmas",
+  "lightcricket",
   "lightandexplore",
   "lightandseek",
   "lightlifesim",

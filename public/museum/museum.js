@@ -1,7 +1,7 @@
 import * as THREE from "three";
 
 // Room interior: x across, y up, z from the entrance (+) to the back wall (-).
-const ROOM = { w: 11, h: 4.5, front: 20, back: -28 };
+const ROOM = { w: 11, h: 4.5, front: 20, back: -35 };
 const HANG_Y = 2.1;
 // `pos.z` is set on resize: far enough back that the exhibits nearest the entrance are in view.
 const ENTRANCE = { pos: new THREE.Vector3(0, 1.7, 12), look: new THREE.Vector3(0, 1.9, ROOM.back) };
@@ -15,6 +15,7 @@ const SLOTS = [
   { x: -half, z: -9.5, ry: Math.PI / 2 },
   { x: -half, z: -16.5, ry: Math.PI / 2 },
   { x: -half, z: -23.5, ry: Math.PI / 2 },
+  { x: -half, z: -30.5, ry: Math.PI / 2 },
   { x: -3.54, z: ROOM.back, ry: 0, h: 1.8 },
   { x: 1.89, z: ROOM.back, ry: 0, h: 1.8 },
   { x: half, z: -24.5, ry: -Math.PI / 2 },
