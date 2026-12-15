@@ -16,12 +16,15 @@ import { fileURLToPath } from "node:url";
 const ORDER = [
   "lightphotos",
   "lightdisks",
+  "lightweb",
   "lightchess",
   "lightandexplore",
   "lightandseek",
   "lightandxmas",
   "lightlifesim",
   "lightdraw",
+  "lightdub",
+  "lightasks",
   "lightremote",
 ];
 

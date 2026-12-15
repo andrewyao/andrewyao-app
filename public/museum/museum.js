@@ -1,10 +1,10 @@
 import * as THREE from "three";
 
 // Room interior: x across, y up, z from the entrance (+) to the back wall (-).
-const ROOM = { w: 11, h: 4.5, front: 20, back: -14 };
+const ROOM = { w: 11, h: 4.5, front: 20, back: -28 };
 const HANG_Y = 2.1;
 // `pos.z` is set on resize: far enough back that the exhibits nearest the entrance are in view.
-const ENTRANCE = { pos: new THREE.Vector3(0, 1.7, 12), look: new THREE.Vector3(0, 1.9, -14) };
+const ENTRANCE = { pos: new THREE.Vector3(0, 1.7, 12), look: new THREE.Vector3(0, 1.9, ROOM.back) };
 
 // One slot per exhibit, in the list's order. `x`/`z` is where the picture hangs; the plaque sits to its right.
 // `h` caps the picture's height so two landscape frames fit side by side on the back wall.
@@ -13,17 +13,21 @@ const SLOTS = [
   { x: -half, z: 4.5, ry: Math.PI / 2 },
   { x: -half, z: -2.5, ry: Math.PI / 2 },
   { x: -half, z: -9.5, ry: Math.PI / 2 },
+  { x: -half, z: -16.5, ry: Math.PI / 2 },
+  { x: -half, z: -23.5, ry: Math.PI / 2 },
   { x: -3.54, z: ROOM.back, ry: 0, h: 1.8 },
   { x: 1.89, z: ROOM.back, ry: 0, h: 1.8 },
-  { x: half, z: -11.8, ry: -Math.PI / 2 },
-  { x: half, z: -6, ry: -Math.PI / 2 },
-  { x: half, z: -0.2, ry: -Math.PI / 2 },
-  { x: half, z: 5.6, ry: -Math.PI / 2 },
+  { x: half, z: -24.5, ry: -Math.PI / 2 },
+  { x: half, z: -17.5, ry: -Math.PI / 2 },
+  { x: half, z: -10.5, ry: -Math.PI / 2 },
+  { x: half, z: -3.5, ry: -Math.PI / 2 },
+  { x: half, z: 3.5, ry: -Math.PI / 2 },
 ];
 
 const PLAQUE = { w: 1.2, h: 1.5, gap: 0.45 };
 const FRAME = 0.12;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let shadowTexture; // built on first use by dropShadow()
 
 const exhibits = [...document.querySelectorAll("#exhibits > li")].map((li) => {
   const img = li.querySelector("img");
@@ -73,7 +77,6 @@ function start() {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.shadowMap.enabled = true;
   renderer.toneMappingExposure = 1.15;
   document.body.prepend(renderer.domElement);
 
@@ -315,7 +318,6 @@ function hang(scene, ex, slot, maxAniso) {
     new THREE.MeshStandardMaterial({ color: 0x2a1d14, roughness: 0.35, metalness: 0.3, emissive: 0xe8c77a, emissiveIntensity: 0 }),
   );
   frame.position.z = 0.04;
-  frame.castShadow = true;
   frame.userData.id = ex.id;
 
   const mat = new THREE.Mesh(
@@ -335,10 +337,11 @@ function hang(scene, ex, slot, maxAniso) {
     new THREE.MeshStandardMaterial({ color: 0xe8e0d2, roughness: 0.8 }),
   );
   plaqueBack.position.set(plaqueX, -0.25, 0.0);
-  plaqueBack.castShadow = true;
   group.add(plaqueBack);
 
   group.add(frame, mat, picture, plaque);
+  group.add(dropShadow(pw + FRAME * 2, ph + FRAME * 2, 0, 0));
+  group.add(dropShadow(PLAQUE.w, PLAQUE.h, plaqueX, -0.25));
 
   const left = -pw / 2 - FRAME;
   const right = plaqueX + PLAQUE.w / 2;
@@ -347,15 +350,32 @@ function hang(scene, ex, slot, maxAniso) {
   const spot = new THREE.SpotLight(0xffecc8, 70, 12, 0.6, 0.75, 2);
   spot.position.copy(group.localToWorld(new THREE.Vector3(span.cx, ROOM.h - HANG_Y - 0.45, 1.8)));
   spot.target.position.copy(group.localToWorld(new THREE.Vector3(span.cx, -0.3, 0)));
-  spot.castShadow = true;
-  spot.shadow.mapSize.set(1024, 1024);
-  spot.shadow.bias = -0.0004;
-  spot.shadow.normalBias = 0.02;
-  spot.shadow.radius = 3;
   scene.add(spot, spot.target);
   addFixture(scene, spot.position, spot.target.position);
 
   return { ex, group, picture, frame, span };
+}
+
+// Shadows are soft decals, not shadow maps: each shadow-casting light takes a texture unit in
+// every lit shader, and a GPU has 16, so the room would go black past about a dozen exhibits.
+function dropShadow(w, h, x, y, blur = 0.14) {
+  if (!shadowTexture) {
+    const c = document.createElement("canvas");
+    c.width = c.height = 128;
+    const g = c.getContext("2d");
+    g.filter = "blur(14px)";
+    g.fillStyle = "#000";
+    g.fillRect(28, 28, 72, 72);
+    shadowTexture = new THREE.CanvasTexture(c);
+  }
+  // The texture's opaque core is 72/128 of it; size the plane so the core matches the object.
+  const pad = 128 / 72;
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry((w + blur) * pad, (h + blur) * pad),
+    new THREE.MeshBasicMaterial({ map: shadowTexture, transparent: true, opacity: 0.55, depthWrite: false }),
+  );
+  m.position.set(x, y - 0.07, 0.004);
+  return m;
 }
 
 function plaqueTexture(ex, maxAniso) {
@@ -456,7 +476,6 @@ function buildRoom(scene, maxAniso) {
   });
   const room = new THREE.Mesh(new THREE.BoxGeometry(ROOM.w, ROOM.h, len), materials);
   room.position.set(0, ROOM.h / 2, zc);
-  room.receiveShadow = true;
   scene.add(room);
 
   // The box's own ceiling would cover the skylight, so the ceiling is built from panels around it instead.
@@ -475,7 +494,6 @@ function buildRoom(scene, maxAniso) {
     const panel = new THREE.Mesh(new THREE.PlaneGeometry(w, d), m);
     panel.rotation.x = Math.PI / 2;
     panel.position.set((x0 + x1) / 2, ROOM.h, (z0 + z1) / 2);
-    panel.receiveShadow = true;
     scene.add(panel);
   };
   ceiling(-half, -skyW / 2, ROOM.back, ROOM.front);
@@ -489,12 +507,10 @@ function buildRoom(scene, maxAniso) {
     for (const s of [-1, 1]) {
       const b = new THREE.Mesh(new THREE.BoxGeometry(d, h, len), trim);
       b.position.set(s * (half - d / 2), y, zc);
-      b.receiveShadow = true;
       scene.add(b);
     }
     const b = new THREE.Mesh(new THREE.BoxGeometry(ROOM.w, h, d), trim);
     b.position.set(0, y, ROOM.back + d / 2);
-    b.receiveShadow = true;
     scene.add(b);
   };
   addTrim(0.09, 0.18, 0.025);
@@ -531,10 +547,11 @@ function buildRoom(scene, maxAniso) {
     leg.position.set(0, 0.21, -5.5 + dz);
     parts.push(leg);
   }
-  for (const p of parts) {
-    p.castShadow = p.receiveShadow = true;
-    scene.add(p);
-  }
+  for (const p of parts) scene.add(p);
+  const benchShadow = dropShadow(0.9, 2.8, 0, 0, 0.3);
+  benchShadow.rotation.x = -Math.PI / 2;
+  benchShadow.position.set(0, 0.005, -5.5);
+  scene.add(benchShadow);
 
   scene.add(new THREE.HemisphereLight(0xfff6ea, 0xc9c5bf, 0.55));
   const sky = new THREE.DirectionalLight(0xf4f1ff, 0.5);
