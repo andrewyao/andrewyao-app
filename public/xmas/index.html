@@ -7,8 +7,8 @@
     <meta name="description" content="Online multiplayer Christmas freeze tag. Hide from Santa with friends in a toy-scale living room, or play Santa and tag them all.">
     
 <script type="module">
-import init, * as bindings from '/xmas/client-e9653c7019975bc8.js';
-const wasm = await init({ module_or_path: '/xmas/client-e9653c7019975bc8_bg.wasm' });
+import init, * as bindings from '/xmas/client-76f80acdfc5fae4d.js';
+const wasm = await init({ module_or_path: '/xmas/client-76f80acdfc5fae4d_bg.wasm' });
 
 
 window.wasmBindings = bindings;
@@ -256,7 +256,20 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       .status .perf { font-variant-numeric: tabular-nums; color: #f1c75b; }
       .status .credit { display: block; color: inherit; text-decoration: none; }
       .results h1 { font-size: 28px; }
+      .brief { position: absolute; top: 28%; left: 50%; transform: translate(-50%, -50%); z-index: 1; pointer-events: none; max-width: calc(100% - 32px); box-sizing: border-box;
+        background: rgba(14, 18, 24, 0.88); border: 1px solid #f1c75b; border-radius: 12px; padding: 14px 22px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4); text-align: center; }
+      .brief h1 { font-size: 24px; }
+      .brief ul { list-style: none; margin: 0; padding: 0; font-size: 15px; font-weight: 400; }
+      .brief li { margin: 4px 0; }
+      .blind .brief { position: static; transform: none; margin-top: 22px; }
+      .results { max-height: calc(100% - 32px); overflow-y: auto; box-sizing: border-box; }
+      .standings { border-collapse: collapse; margin: 10px auto; font-variant-numeric: tabular-nums; }
+      .standings th { font-size: 11px; text-transform: uppercase; font-weight: 600; opacity: 0.6; padding: 4px 10px; }
+      .standings td { padding: 5px 10px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+      .standings .who { text-align: left; }
+      .standings .points { font-weight: 700; color: #f1c75b; }
+      .standings tr.you td { background: rgba(241, 199, 91, 0.12); }
     </style>
-  <link rel="modulepreload" href="/xmas/client-e9653c7019975bc8.js" crossorigin="anonymous" integrity="sha384-k1ymVcrS4hjGAlucSQv1yVOSKzTFuDDZPlVHpIGGopn4UNBg14C+bNthJ8BzXN7d"><link rel="preload" href="/xmas/client-e9653c7019975bc8_bg.wasm" crossorigin="anonymous" integrity="sha384-dGobTrzVTzXfxZXc89mZ3SdYnTGjKQDzYqKvqpQtScFnIjka9EubAoNdBKePpGaX" as="fetch" type="application/wasm"></head>
+  <link rel="modulepreload" href="/xmas/client-76f80acdfc5fae4d.js" crossorigin="anonymous" integrity="sha384-LSo1A+CXoM+N5jFTtGpDQAQu7d0PJsZoMDzhUsJPwNVxMadywRjq/CjKBT3zvqk2"><link rel="preload" href="/xmas/client-76f80acdfc5fae4d_bg.wasm" crossorigin="anonymous" integrity="sha384-A++r5Wp+SgyKkFa/t9FiXr6vIcoD49smzQigMq+6y1tjQEWYHi7owFKrNI7w4x81" as="fetch" type="application/wasm"></head>
   <body></body>
 </html>
