@@ -7,8 +7,8 @@
     <title>Light Cricket</title>
     
 <script type="module">
-import init, * as bindings from '/cricket/client-aafcb1bb70a967ed.js';
-const wasm = await init({ module_or_path: '/cricket/client-aafcb1bb70a967ed_bg.wasm' });
+import init, * as bindings from '/cricket/client-dd2d003a0ef224.js';
+const wasm = await init({ module_or_path: '/cricket/client-dd2d003a0ef224_bg.wasm' });
 
 
 window.wasmBindings = bindings;
@@ -29,12 +29,17 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       #scoreboard { position: fixed; top: 14px; left: 14px; display: grid; gap: 2px; min-width: 260px; }
       #score { font-size: 34px; font-weight: 800; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
       #chase, #overs, #level { color: var(--muted); font-size: 13px; }
-      #about { position: fixed; top: 14px; right: 14px; font-weight: 700; }
-      #nudge { position: fixed; top: 58px; right: 14px; font-size: 13px; color: var(--muted); }
+      #about { position: fixed; top: 14px; right: 70px; font-weight: 700; }
+      #nudge { position: fixed; top: 66px; right: 14px; font-size: 13px; color: var(--muted); }
       #banner { position: fixed; left: 50%; top: 22%; transform: translateX(-50%); font-size: clamp(30px, 9vw, 54px); font-weight: 900; color: var(--gold); text-shadow: 0 3px 14px rgba(0,0,0,0.6); white-space: nowrap; }
-      #verdict { position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%); white-space: nowrap; }
+      #verdict { position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px); box-sizing: border-box; text-align: center; }
       /* Frames a second and triangles a frame, as in every light app. */
       #perf { position: fixed; right: 10px; bottom: 8px; z-index: 5; font-size: 11px; opacity: 0.5; color: #fff; font-variant-numeric: tabular-nums; pointer-events: none; }
+      /* Two bars, drawn rather than a glyph, which phones turn into an emoji. */
+      #pause { position: fixed; top: 14px; right: 14px; z-index: 6; width: 44px; height: 44px; padding: 0; display: flex; gap: 5px; justify-content: center; align-items: center; background: var(--panel); backdrop-filter: blur(6px); }
+      #pause span { width: 5px; height: 16px; border-radius: 1px; background: var(--ink); }
+      #pause.hidden { display: none; }
+      .quit { width: 100%; margin-top: 8px; padding: 10px; font-size: 16px; }
       #replay-tag { position: fixed; right: 14px; bottom: 30px; color: var(--red); font-weight: 900; letter-spacing: 0.2em; }
       #replay-tag::before { content: "● "; }
       #meter { position: fixed; left: calc(50% + min(22vw, 260px)); top: 50%; transform: translateY(-50%); width: 18px; height: min(50vh, 380px); border-radius: 9px; background: rgba(10, 22, 18, 0.55); border: 1px solid rgba(255,255,255,0.35); }
@@ -54,8 +59,9 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       #pad .zone:active { background: rgba(242, 193, 78, 0.3); }
       #nudges { position: fixed; left: 0; right: 0; bottom: calc(30vh + 8px); display: none; justify-content: space-between; padding: 0 10px; pointer-events: none; }
       #nudges button { pointer-events: auto; font-size: 20px; padding: 8px 16px; }
-      @media (pointer: coarse) { #pad:not(.hidden), #nudges:not(.hidden) { display: flex; } #keys { display: none !important; } }
+      @media (pointer: coarse) { #pad:not(.hidden), #nudges:not(.hidden) { display: flex; } #keys { display: none !important; } #verdict { bottom: calc(30vh + 64px); } }
       body.touch #pad:not(.hidden), body.touch #nudges:not(.hidden) { display: flex; }
+      body.touch #verdict { bottom: calc(30vh + 64px); }
       body.touch #keys { display: none !important; }
       @media (max-width: 600px) { #scoreboard { min-width: 0; } #score { font-size: 26px; } #about { top: auto; bottom: calc(30vh + 60px); right: 10px; } }
       .card h1 { margin: 0 0 4px; font-size: 38px; color: var(--gold); }
@@ -81,7 +87,7 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       #pad.easy .zone[data-key="left"], #pad.easy .zone[data-key="right"], #pad:not(.easy) .zone[data-key="any"] { display: none; }
       #result { font-size: 26px; font-weight: 800; margin: 4px 0 8px; }
     </style>
-  <link rel="modulepreload" href="/cricket/client-aafcb1bb70a967ed.js" crossorigin="anonymous" integrity="sha384-80S808/L+9xL1fdidPA5M1YqaYbFg2LRKTaquKBwHjKp6HunnUyWDKqkU3VrA701"><link rel="preload" href="/cricket/client-aafcb1bb70a967ed_bg.wasm" crossorigin="anonymous" integrity="sha384-z7nh1kRpgnNGPLpVcGudeojCT7F1wLlsva0mGIOusLEw3gzbX9cqygntMW7kZQ+s" as="fetch" type="application/wasm"></head>
+  <link rel="modulepreload" href="/cricket/client-dd2d003a0ef224.js" crossorigin="anonymous" integrity="sha384-yGig0Ld9xnoQRdt0gAK1ZYU5rkenhNP9fSdGd0dmDpTtuSgicjH1xHM+1fktWtss"><link rel="preload" href="/cricket/client-dd2d003a0ef224_bg.wasm" crossorigin="anonymous" integrity="sha384-sYCKJxFix2uA/TjGDn/y6olFWDh4LBQGUPFjFu0EzFw2eCFGvB2n9Ka5M2IH9IKV" as="fetch" type="application/wasm"></head>
   <body>
     <canvas id="stage"></canvas>
     <div id="loading">Rolling the pitch…</div>
@@ -92,6 +98,7 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       <div id="level"></div>
     </div>
     <div id="about" class="panel hidden"></div>
+    <button id="pause" class="hidden" aria-label="Pause" title="Pause (Esc)"><span></span><span></span></button>
     <div id="nudge" class="hidden"></div>
     <div id="banner" class="hidden"></div>
     <div id="verdict" class="panel hidden"></div>
@@ -108,6 +115,7 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       <span>press as the marker crosses the band</span>
       <span><kbd>⇧</kbd> soft</span>
       <span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> stance</span>
+      <span><kbd>Esc</kbd> pause</span>
     </div>
     <div id="pad" class="hidden">
       <button class="zone" data-key="left">◀ Left</button>
@@ -139,8 +147,8 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
         <button data-difficulty="hard">Hard <kbd>3</kbd></button>
       </div>
       <div class="row"><span class="label">Batting</span>
-        <button data-hand="right">Right-handed <kbd>R</kbd></button>
-        <button data-hand="left">Left-handed <kbd>L</kbd></button>
+        <button data-hand="right">Right <kbd>R</kbd></button>
+        <button data-hand="left">Left <kbd>L</kbd></button>
       </div>
       <div class="row"><span class="label">Overs</span>
         <button data-overs="2">2</button>
@@ -154,6 +162,12 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
         <dt>Timing</dt><dd>The marker slides down as the ball comes. Try to hit the greenest part of the band.</dd>
       </dl>
       <button id="play" class="go">Play <kbd>Space</kbd></button>
+    </div>
+    <div id="paused" class="card panel hidden">
+      <h1>Paused</h1>
+      <p>The ball waits where it was.</p>
+      <button id="resume" class="go">Resume <kbd>Space</kbd></button>
+      <button id="quit" class="quit">Quit to menu <kbd>Q</kbd></button>
     </div>
     <div id="over" class="card panel hidden">
       <h1>Stumps</h1>
