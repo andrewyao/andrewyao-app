@@ -15,16 +15,16 @@ import { fileURLToPath } from "node:url";
 
 const ORDER = [
   "lightphotos",
-  "lightdisks",
-  "lightweb",
-  "lightchess",
+  "lightandxmas",
   "lightandexplore",
   "lightandseek",
-  "lightandxmas",
   "lightlifesim",
+  "lightdisks",
   "lightdraw",
   "lightdub",
   "lightasks",
+  "lightweb",
+  "lightchess",
   "lightremote",
 ];
 
@@ -87,16 +87,20 @@ function exhibit(id, s) {
   const { width, height } = jpegSize(path.join(s.dir, "screenshot.jpg"));
   const style = s.imagePosition ? ` style="object-position: ${esc(s.imagePosition)}"` : "";
   const video = s.video ? ` data-video="/museum/${id}.mp4"` : "";
-  const source = s.open.href === s.github
-    ? ""
-    : `\n          <a class="source" href="${esc(s.github)}">Source on GitHub</a>`;
-  return `        <li id="${id}" data-built="${esc(s.built)}" data-open="${esc(s.open.label)}" data-github="${esc(s.github)}"${video}>
-          <a href="${esc(s.open.href)}">
-            <img src="/museum/${id}.jpg" width="${width}" height="${height}" alt="" loading="lazy"${style} />
+  // Projects without a web version link to their GitHub instead of an app. Say so rather than
+  // making them look like playable web apps.
+  const hasWeb = s.open.href !== s.github;
+  const openLabel = hasWeb ? s.open.label : "Web version not available";
+  const web = hasWeb ? "" : ` data-web="false"`;
+  const content = `            <img src="/museum/${id}.jpg" width="${width}" height="${height}" alt="" loading="lazy"${style} />
             <h2>${esc(s.title)}</h2>
             <small>Built ${esc(s.built)}</small>
-            <p>${esc(s.description)}</p>
-          </a>${source}
+            <p>${esc(s.description)}</p>${hasWeb ? "" : `\n            <span class="unavailable">Web version not available</span>`}`;
+  const main = hasWeb
+    ? `\n          <a class="exhibit" href="${esc(s.open.href)}">\n${content}\n          </a>`
+    : `\n          <div class="exhibit">\n${content}\n          </div>`;
+  const source = `\n          <a class="source" href="${esc(s.github)}">Source on GitHub</a>`;
+  return `        <li id="${id}" data-built="${esc(s.built)}" data-open="${esc(openLabel)}" data-github="${esc(s.github)}"${web}${video}>${main}${source}
         </li>`;
 }
 

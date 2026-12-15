@@ -36,6 +36,7 @@ const exhibits = [...document.querySelectorAll("#exhibits > li")].map((li) => {
     name: li.querySelector("h2").textContent,
     built: li.dataset.built,
     openLabel: li.dataset.open,
+    hasWeb: li.dataset.web !== "false",
     description: li.querySelector("p").textContent.trim(),
     href: li.querySelector("a").href,
     github: li.dataset.github,
@@ -135,10 +136,18 @@ function start() {
     focused = paintings.find((p) => p.ex.id === id) ?? null;
     document.body.classList.toggle("focused", !!focused);
     if (focused) {
-      openLink.href = focused.ex.href;
-      openLink.textContent = `${focused.ex.openLabel} ↗`;
-      githubLink.href = focused.ex.github;
-      githubLink.hidden = focused.ex.github === focused.ex.href;
+      const ex = focused.ex;
+      if (ex.hasWeb) {
+        openLink.href = ex.href;
+        openLink.removeAttribute("aria-disabled");
+        openLink.textContent = `${ex.openLabel} ↗`;
+      } else {
+        openLink.removeAttribute("href");
+        openLink.setAttribute("aria-disabled", "true");
+        openLink.textContent = "Web version not available";
+      }
+      githubLink.href = ex.github;
+      githubLink.hidden = ex.hasWeb && ex.github === ex.href;
     }
     moveTo(focused ? frameFor(focused) : ENTRANCE);
   }
@@ -230,7 +239,9 @@ function start() {
     if (downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 6) return;
     const p = pick(e);
     if (!p) return backToRoom();
-    if (p === focused) location.href = p.ex.href;
+    if (p === focused) {
+      if (p.ex.hasWeb) location.href = p.ex.href;
+    }
     else if (focused) {
       history.replaceState({ museum: true }, "", `#${p.ex.id}`);
       sync();
@@ -413,7 +424,7 @@ function plaqueTexture(ex, maxAniso) {
   g.font = "24px system-ui, sans-serif";
   g.fillText(ex.github.replace(/^https:\/\//, ""), pad, H - pad - 44);
   g.font = "italic 26px Georgia, serif";
-  g.fillText("Click the picture to open →", pad, H - pad);
+  g.fillText(ex.hasWeb ? "Click the picture to open →" : "Web version not available", pad, H - pad);
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
