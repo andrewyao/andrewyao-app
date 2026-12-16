@@ -43,7 +43,7 @@
       .login { max-width: 360px; margin: 18vh auto 0; display: grid; gap: 10px; }
       .error { color: var(--bad); }
       [hidden] { display: none !important; }
-      .viz { --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05; --series-5: #e24d8b; --series-6: #0aac23; --series-other: #8a8178; --grid: rgb(255 240 220 / .08); }
+      main { --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05; --series-5: #e24d8b; --series-6: #0aac23; --series-7: #9887ef; --series-other: #8a8178; --grid: rgb(255 240 220 / .08); }
       .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 12px; font-size: 13px; color: var(--dim); }
       .legend span { display: inline-flex; align-items: center; gap: 6px; }
       .legend i { width: 12px; height: 12px; border-radius: 3px; }
@@ -94,19 +94,18 @@
 
         <h2>Over time against the limits</h2>
         <p class="sub">Each chart's height is the full free-plan limit, so the empty space above the colours is your headroom. Stacked by Worker; hover for the numbers.</p>
-        <div class="viz">
-          <div class="legend" id="legend"></div>
-          <div class="charts" id="charts"></div>
-          <div class="tip" id="tip" hidden></div>
-        </div>
+        <div class="legend" id="legend"></div>
+        <div class="charts" id="charts"></div>
+        <div class="tip" id="tip" hidden></div>
 
         <h2>Daily usage</h2>
         <p class="sub">Durable Object requests are billed requests: invocations plus incoming WebSocket messages divided by 20. Amber is over half a limit, red over 80%.</p>
         <div class="scroll"><table id="daily"></table></div>
 
         <h2>App events</h2>
-        <p class="sub">Counted by each app's beacon to /api/e. Best effort, so treat them as close estimates.</p>
-        <div class="scroll"><table id="events"></table></div>
+        <p class="sub">Counted by each app's beacon to /api/e. Best effort, so treat them as close estimates. Each chart has its own scale.</p>
+        <div class="charts" id="event-charts"></div>
+        <div class="scroll" style="margin-top: 12px"><table id="events"></table></div>
 
         <h2>By Worker</h2>
         <p class="sub">Totals over the days shown. The name opens that Worker in the Cloudflare dashboard.</p>
@@ -127,7 +126,9 @@
       const $ = (id) => document.getElementById(id);
 
       // Fixed colour per Worker, stacked bottom to top in this order.
-      const SERIES = ["lightandexplore", "lightandseek", "lightandxmas", "lightdraw", "lightlifesim", "andrewyao-app"];
+      const SERIES = ["lightandexplore", "lightandseek", "lightandxmas", "lightdraw", "lightlifesim", "andrewyao-app", "lightcricket"];
+      // Each app's events take its Worker's colour; cricket has no Worker but gets its own slot.
+      const APP_SERIES = { explore: "lightandexplore", seek: "lightandseek", xmas: "lightandxmas", draw: "lightdraw", life: "lightlifesim", cricket: "lightcricket" };
       const color = (name) => (SERIES.includes(name) ? `var(--series-${SERIES.indexOf(name) + 1})` : "var(--series-other)");
 
       const blank = () => ({ workerRequests: 0, objectRequests: 0, wsIn: 0, duration: 0, rowsRead: 0, rowsWritten: 0, storage: 0 });
@@ -206,6 +207,7 @@
         }).join("");
 
         renderCharts(m);
+        renderEventCharts(m);
 
         const cell = (l, v) => {
           const share = v / l.max;
@@ -215,7 +217,6 @@
           <tbody>${m.days.map((d) => `<tr><td>${d.day}</td>${LIMITS.map((l) => cell(l, d[l.key])).join("")}<td class="${d.wsIn ? "" : "zero"}">${num(d.wsIn)}</td></tr>`).join("")}</tbody>`;
 
         const total = (key) => m.days.reduce((s, d) => s + (m.counts[d.day]?.[key] ?? 0), 0);
-        const label = (key) => key.replace(".", " · ").replaceAll("_", " ");
         $("events").innerHTML = `<thead><tr><th>Day</th>${m.eventKeys.map((k) => `<th>${esc(label(k))}</th>`).join("")}</tr></thead>
           <tbody>${m.days.map((d) => `<tr><td>${d.day}</td>${m.eventKeys.map((k) => {
             const n = m.counts[d.day]?.[k] ?? 0;
@@ -232,6 +233,73 @@
 
       const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
       const tick = (l, v) => (l.bytes ? `${v / 1e9} GB` : compact.format(v));
+      const label = (key) => key.replace(".", " · ").replaceAll("_", " ");
+      const shortDay = (d) => d.slice(5).replace("-", "/");
+      // Smallest of 4, 8, 20 × 10^k at or above v, so the quarter gridlines land on round numbers.
+      const niceMax = (v) => {
+        for (let p = 1; ; p *= 10) for (const f of [4, 8, 20]) if (f * p >= v) return f * p;
+      };
+
+      const W = 520, H = 170, L = 44, R = 8, T = 8, B = 20;
+
+      // chart: { title, label, max, tickLabel, limitLine, layers: [{ name, values }], tip(i) }; layers stack bottom to top.
+      function chartHtml(days, chart, index) {
+        const x = (i) => L + (days.length === 1 ? (W - L - R) / 2 : (i * (W - L - R)) / (days.length - 1));
+        const y = (v) => T + (H - T - B) * (1 - Math.min(v / chart.max, 1));
+        let lower = days.map(() => 0);
+        const areas = chart.layers.map(({ name, values }) => {
+          const upper = values.map((v, i) => lower[i] + v);
+          const points = [...upper.map((v, i) => `${x(i)},${y(v)}`), ...lower.map((v, i) => `${x(i)},${y(v)}`).reverse()];
+          lower = upper;
+          return values.some((v) => v > 0) ? `<polygon points="${points.join(" ")}" fill="${color(name)}" stroke="var(--panel)" stroke-width="1" stroke-linejoin="round" />` : "";
+        });
+        const yLabel = (v) => `<text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v === 0 ? 0 : chart.tickLabel(v)}</text>`;
+        const grid = [0.25, 0.5, 0.75].map((f) => `<line x1="${L}" x2="${W - R}" y1="${y(f * chart.max)}" y2="${y(f * chart.max)}" stroke="var(--grid)" />${yLabel(f * chart.max)}`).join("");
+        const every = Math.ceil(days.length / 7);
+        const xLabels = days.map((d, i) => ((days.length - 1 - i) % every === 0 ? `<text x="${x(i)}" y="${H - 4}" text-anchor="middle">${shortDay(d.day)}</text>` : "")).join("");
+        return `<div class="chart" data-i="${index}">
+          <div class="name">${chart.title}</div>
+          <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(chart.label)}">
+            ${grid}
+            <line ${chart.limitLine ? 'class="limit"' : 'stroke="var(--grid)"'} x1="${L}" x2="${W - R}" y1="${y(chart.max)}" y2="${y(chart.max)}" />${yLabel(chart.max)}
+            <line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)" />${yLabel(0)}
+            ${areas.join("")}
+            ${xLabels}
+            <line class="cross" y1="${T}" y2="${H - B}" visibility="hidden" />
+            <rect x="${L}" y="0" width="${W - L - R}" height="${H}" fill="transparent" />
+          </svg>
+        </div>`;
+      }
+
+      function drawCharts(container, days, charts) {
+        container.innerHTML = charts.map((c, i) => chartHtml(days, c, i)).join("");
+        for (const el of container.querySelectorAll(".chart")) {
+          const chart = charts[el.dataset.i];
+          const svg = el.querySelector("svg");
+          const cross = el.querySelector(".cross");
+          const tip = $("tip");
+          svg.addEventListener("pointermove", (e) => {
+            const box = svg.getBoundingClientRect();
+            const px = ((e.clientX - box.left) / box.width) * W;
+            const i = Math.max(0, Math.min(days.length - 1, Math.round(((px - L) / (W - L - R)) * (days.length - 1))));
+            const cx = L + (days.length === 1 ? (W - L - R) / 2 : (i * (W - L - R)) / (days.length - 1));
+            cross.setAttribute("x1", cx);
+            cross.setAttribute("x2", cx);
+            cross.setAttribute("visibility", "visible");
+            tip.innerHTML = chart.tip(i);
+            tip.hidden = false;
+            const left = e.clientX + 16 + tip.offsetWidth > innerWidth ? e.clientX - 16 - tip.offsetWidth : e.clientX + 16;
+            tip.style.left = `${left}px`;
+            tip.style.top = `${Math.max(8, e.clientY - tip.offsetHeight / 2)}px`;
+          });
+          svg.addEventListener("pointerleave", () => {
+            cross.setAttribute("visibility", "hidden");
+            tip.hidden = true;
+          });
+        }
+      }
+
+      const tipRow = (series, text, value) => `<div class="row"><i style="background:${color(series)}"></i><span>${esc(text)}</span><span>${value}</span></div>`;
 
       function renderCharts(m) {
         const days = [...m.days].reverse();
@@ -240,68 +308,41 @@
           return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
         });
         $("legend").innerHTML = names.map((n) => `<span><i style="background:${color(n)}"></i>${esc(n)}</span>`).join("");
-
-        const W = 520, H = 170, L = 44, R = 8, T = 8, B = 20;
-        const x = (i) => L + (days.length === 1 ? (W - L - R) / 2 : (i * (W - L - R)) / (days.length - 1));
-        const shortDay = (d) => d.slice(5).replace("-", "/");
-        const labelEvery = Math.ceil(days.length / 7);
-
-        $("charts").innerHTML = LIMITS.map((l, li) => {
-          const y = (v) => T + (H - T - B) * (1 - Math.min(v / l.max, 1));
-          const value = (d, n) => d.byScript[n]?.[l.key] ?? 0;
-          let lower = days.map(() => 0);
-          const areas = names.map((n) => {
-            const upper = days.map((d, i) => lower[i] + value(d, n));
-            const top = upper.map((v, i) => `${x(i)},${y(v)}`);
-            const bottom = lower.map((v, i) => `${x(i)},${y(v)}`).reverse();
-            lower = upper;
-            return days.some((d) => value(d, n) > 0) ? `<polygon points="${[...top, ...bottom].join(" ")}" fill="${color(n)}" stroke="var(--panel)" stroke-width="1" stroke-linejoin="round" />` : "";
-          });
-          const grid = [0.25, 0.5, 0.75].map((f) => `<line x1="${L}" x2="${W - R}" y1="${y(f * l.max)}" y2="${y(f * l.max)}" stroke="var(--grid)" /><text x="${L - 6}" y="${y(f * l.max) + 4}" text-anchor="end">${tick(l, f * l.max)}</text>`).join("");
-          const xLabels = days.map((d, i) => ((days.length - 1 - i) % labelEvery === 0 ? `<text x="${x(i)}" y="${H - 4}" text-anchor="middle">${shortDay(d.day)}</text>` : "")).join("");
+        drawCharts($("charts"), days, LIMITS.map((l) => {
           const peak = Math.max(...days.map((d) => d[l.key]));
-          return `<div class="chart" data-limit="${li}">
-            <div class="name"><b>${l.label}</b> · limit ${show(l, l.max)}${l.unit ? ` ${l.unit}` : ""}${l.key === "storage" ? " total" : " a day"} · peak ${pct(peak / l.max)}</div>
-            <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${l.label} per day as a share of the ${show(l, l.max)} limit, stacked by Worker; peak ${pct(peak / l.max)}. The daily usage table below has the numbers.">
-              ${grid}
-              <line class="limit" x1="${L}" x2="${W - R}" y1="${y(l.max)}" y2="${y(l.max)}" />
-              <text x="${L - 6}" y="${y(l.max) + 4}" text-anchor="end">${tick(l, l.max)}</text>
-              <line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)" />
-              <text x="${L - 6}" y="${y(0) + 4}" text-anchor="end">0</text>
-              ${areas.join("")}
-              ${xLabels}
-              <line class="cross" y1="${T}" y2="${H - B}" visibility="hidden" />
-              <rect x="${L}" y="0" width="${W - L - R}" height="${H}" fill="transparent" />
-            </svg>
-          </div>`;
-        }).join("");
+          const limit = `${show(l, l.max)}${l.unit ? ` ${l.unit}` : ""}`;
+          return {
+            title: `<b>${l.label}</b> · limit ${limit}${l.key === "storage" ? " total" : " a day"} · peak ${pct(peak / l.max)}`,
+            label: `${l.label} per day as a share of the ${limit} limit, stacked by Worker; peak ${pct(peak / l.max)}. The daily usage table has the numbers.`,
+            max: l.max,
+            tickLabel: (v) => tick(l, v),
+            limitLine: true,
+            layers: names.map((name) => ({ name, values: days.map((d) => d.byScript[name]?.[l.key] ?? 0) })),
+            tip: (i) => {
+              const d = days[i];
+              const rows = names.filter((n) => (d.byScript[n]?.[l.key] ?? 0) > 0).reverse().map((n) => tipRow(n, n, show(l, d.byScript[n][l.key]))).join("");
+              return `<div class="head">${d.day} · ${pct(d[l.key] / l.max)} of the limit</div>${rows || '<div class="row"><span>No usage</span></div>'}<div class="row"><span>Total</span><span>${show(l, d[l.key])}</span></div>`;
+            },
+          };
+        }));
+      }
 
-        for (const el of $("charts").querySelectorAll(".chart")) {
-          const l = LIMITS[el.dataset.limit];
-          const svg = el.querySelector("svg");
-          const cross = el.querySelector(".cross");
-          svg.addEventListener("pointermove", (e) => {
-            const box = svg.getBoundingClientRect();
-            const px = ((e.clientX - box.left) / box.width) * W;
-            const i = Math.max(0, Math.min(days.length - 1, Math.round(((px - L) / (W - L - R)) * (days.length - 1))));
-            const d = days[i];
-            cross.setAttribute("x1", x(i));
-            cross.setAttribute("x2", x(i));
-            cross.setAttribute("visibility", "visible");
-            const rows = names.filter((n) => (d.byScript[n]?.[l.key] ?? 0) > 0).reverse()
-              .map((n) => `<div class="row"><i style="background:${color(n)}"></i><span>${esc(n)}</span><span>${show(l, d.byScript[n][l.key])}</span></div>`).join("");
-            const tip = $("tip");
-            tip.innerHTML = `<div class="head">${d.day} · ${pct(d[l.key] / l.max)} of the limit</div>${rows || '<div class="row"><span>No usage</span></div>'}<div class="row"><span>Total</span><span>${show(l, d[l.key])}</span></div>`;
-            tip.hidden = false;
-            const left = e.clientX + 16 + tip.offsetWidth > innerWidth ? e.clientX - 16 - tip.offsetWidth : e.clientX + 16;
-            tip.style.left = `${left}px`;
-            tip.style.top = `${Math.max(8, e.clientY - tip.offsetHeight / 2)}px`;
-          });
-          svg.addEventListener("pointerleave", () => {
-            cross.setAttribute("visibility", "hidden");
-            $("tip").hidden = true;
-          });
-        }
+      function renderEventCharts(m) {
+        const days = [...m.days].reverse();
+        drawCharts($("event-charts"), days, m.eventKeys.map((key) => {
+          const name = APP_SERIES[key.split(".")[0]];
+          const values = days.map((d) => m.counts[d.day]?.[key] ?? 0);
+          const total = values.reduce((a, b) => a + b, 0);
+          return {
+            title: `<b>${esc(label(key))}</b> · ${num(total)} in ${days.length} days`,
+            label: `${label(key)} per day, ${num(total)} in total. The table below has the numbers.`,
+            max: niceMax(Math.max(...values)),
+            tickLabel: (v) => compact.format(v),
+            limitLine: false,
+            layers: [{ name, values }],
+            tip: (i) => `<div class="head">${days[i].day}</div>${tipRow(name, label(key), num(values[i]))}`,
+          };
+        }));
       }
 
       async function load() {
