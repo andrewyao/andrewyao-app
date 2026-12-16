@@ -43,6 +43,23 @@
       .login { max-width: 360px; margin: 18vh auto 0; display: grid; gap: 10px; }
       .error { color: var(--bad); }
       [hidden] { display: none !important; }
+      .viz { --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05; --series-5: #e24d8b; --series-6: #0aac23; --series-other: #8a8178; --grid: rgb(255 240 220 / .08); }
+      .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 12px; font-size: 13px; color: var(--dim); }
+      .legend span { display: inline-flex; align-items: center; gap: 6px; }
+      .legend i { width: 12px; height: 12px; border-radius: 3px; }
+      .charts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(520px, 100%), 1fr)); gap: 12px; }
+      .chart { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px 6px; position: relative; }
+      .chart .name { font-size: 13px; color: var(--dim); }
+      .chart .name b { color: var(--text); font-weight: 600; }
+      .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+      .chart text { fill: var(--dim); font: 11px system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+      .chart .limit { stroke: var(--dim); stroke-dasharray: 3 3; }
+      .chart .cross { stroke: var(--text); stroke-width: 1; opacity: .5; }
+      .tip { position: fixed; z-index: 5; pointer-events: none; background: #221c16; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 6px 24px rgb(0 0 0 / .5); min-width: 200px; }
+      .tip .head { font-weight: 600; margin-bottom: 4px; }
+      .tip .row { display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+      .tip .row i { width: 8px; height: 8px; border-radius: 2px; }
+      .tip .row span:last-child { margin-left: auto; padding-left: 14px; }
     </style>
   </head>
   <body>
@@ -75,6 +92,14 @@
         <p class="sub">Account-wide, so every Worker shares them. They reset at 00:00 UTC; storage is a running total.</p>
         <div class="meters" id="meters"></div>
 
+        <h2>Over time against the limits</h2>
+        <p class="sub">Each chart's height is the full free-plan limit, so the empty space above the colours is your headroom. Stacked by Worker; hover for the numbers.</p>
+        <div class="viz">
+          <div class="legend" id="legend"></div>
+          <div class="charts" id="charts"></div>
+          <div class="tip" id="tip" hidden></div>
+        </div>
+
         <h2>Daily usage</h2>
         <p class="sub">Durable Object requests are billed requests: invocations plus incoming WebSocket messages divided by 20. Amber is over half a limit, red over 80%.</p>
         <div class="scroll"><table id="daily"></table></div>
@@ -101,6 +126,10 @@
       const KEY = "stats-key";
       const $ = (id) => document.getElementById(id);
 
+      // Fixed colour per Worker, stacked bottom to top in this order.
+      const SERIES = ["lightandexplore", "lightandseek", "lightandxmas", "lightdraw", "lightlifesim", "andrewyao-app"];
+      const color = (name) => (SERIES.includes(name) ? `var(--series-${SERIES.indexOf(name) + 1})` : "var(--series-other)");
+
       const blank = () => ({ workerRequests: 0, objectRequests: 0, wsIn: 0, duration: 0, rowsRead: 0, rowsWritten: 0, storage: 0 });
       const withBilled = (u) => ({ ...u, billedRequests: u.objectRequests + u.wsIn / 20 });
 
@@ -109,10 +138,13 @@
         for (let t = Date.parse(data.end); t >= Date.parse(data.start); t -= 86_400_000) days.push(new Date(t).toISOString().slice(0, 10));
         const byDay = Object.fromEntries(days.map((d) => [d, blank()]));
         const byScript = {};
+        const cells = Object.fromEntries(days.map((d) => [d, {}]));
         // Deleted Durable Object namespaces keep their history in analytics; leave them out.
         const live = (r) => r.dimensions.namespaceId in data.namespaces;
         const add = (day, name, key, value) => {
-          if (byDay[day]) byDay[day][key] += value;
+          if (!byDay[day]) return;
+          byDay[day][key] += value;
+          (cells[day][name] ??= blank())[key] += value;
           (byScript[name] ??= blank())[key] += value;
         };
         const u = data.usage;
@@ -129,7 +161,9 @@
         const latest = {};
         for (const r of u.storage.filter(live)) {
           const { date, namespaceId } = r.dimensions;
-          if (byDay[date]) byDay[date].storage += r.max.storedBytes;
+          if (!byDay[date]) continue;
+          byDay[date].storage += r.max.storedBytes;
+          (cells[date][data.namespaces[namespaceId]] ??= blank()).storage += r.max.storedBytes;
           if (!latest[namespaceId] || latest[namespaceId].date < date) latest[namespaceId] = { date, bytes: r.max.storedBytes };
         }
         for (const [ns, { bytes }] of Object.entries(latest)) (byScript[data.namespaces[ns]] ??= blank()).storage += bytes;
@@ -139,7 +173,7 @@
         const eventKeys = Object.entries(data.apps).flatMap(([app, names]) => names.map((name) => `${app}.${name}`));
 
         return {
-          days: days.map((day) => ({ day, ...withBilled(byDay[day]) })),
+          days: days.map((day) => ({ day, ...withBilled(byDay[day]), byScript: Object.fromEntries(Object.entries(cells[day]).map(([n, v]) => [n, withBilled(v)])) })),
           scripts: Object.entries(byScript).map(([name, v]) => ({ name, ...withBilled(v) })).sort((a, b) => b.billedRequests + b.workerRequests - a.billedRequests - a.workerRequests),
           counts,
           eventKeys,
@@ -171,6 +205,8 @@
           </div>`;
         }).join("");
 
+        renderCharts(m);
+
         const cell = (l, v) => {
           const share = v / l.max;
           return `<td class="${v === 0 ? "zero" : level(share)}" title="${pct(share)} of the limit">${show(l, v)}</td>`;
@@ -192,6 +228,80 @@
           <tbody>${m.scripts.map((s) => `<tr><td><a href="${link(s.name)}" target="_blank" rel="noopener">${esc(s.name)}</a></td>
             <td>${num(s.workerRequests)}</td><td>${num(s.billedRequests)}</td><td>${num(s.duration)}</td><td>${num(s.wsIn)}</td>
             <td>${num(s.rowsRead)}</td><td>${num(s.rowsWritten)}</td><td>${s.storage ? bytes(s.storage) : "—"}</td></tr>`).join("")}</tbody>`;
+      }
+
+      const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
+      const tick = (l, v) => (l.bytes ? `${v / 1e9} GB` : compact.format(v));
+
+      function renderCharts(m) {
+        const days = [...m.days].reverse();
+        const names = [...new Set(days.flatMap((d) => Object.keys(d.byScript)))].sort((a, b) => {
+          const ia = SERIES.indexOf(a), ib = SERIES.indexOf(b);
+          return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
+        });
+        $("legend").innerHTML = names.map((n) => `<span><i style="background:${color(n)}"></i>${esc(n)}</span>`).join("");
+
+        const W = 520, H = 170, L = 44, R = 8, T = 8, B = 20;
+        const x = (i) => L + (days.length === 1 ? (W - L - R) / 2 : (i * (W - L - R)) / (days.length - 1));
+        const shortDay = (d) => d.slice(5).replace("-", "/");
+        const labelEvery = Math.ceil(days.length / 7);
+
+        $("charts").innerHTML = LIMITS.map((l, li) => {
+          const y = (v) => T + (H - T - B) * (1 - Math.min(v / l.max, 1));
+          const value = (d, n) => d.byScript[n]?.[l.key] ?? 0;
+          let lower = days.map(() => 0);
+          const areas = names.map((n) => {
+            const upper = days.map((d, i) => lower[i] + value(d, n));
+            const top = upper.map((v, i) => `${x(i)},${y(v)}`);
+            const bottom = lower.map((v, i) => `${x(i)},${y(v)}`).reverse();
+            lower = upper;
+            return days.some((d) => value(d, n) > 0) ? `<polygon points="${[...top, ...bottom].join(" ")}" fill="${color(n)}" stroke="var(--panel)" stroke-width="1" stroke-linejoin="round" />` : "";
+          });
+          const grid = [0.25, 0.5, 0.75].map((f) => `<line x1="${L}" x2="${W - R}" y1="${y(f * l.max)}" y2="${y(f * l.max)}" stroke="var(--grid)" /><text x="${L - 6}" y="${y(f * l.max) + 4}" text-anchor="end">${tick(l, f * l.max)}</text>`).join("");
+          const xLabels = days.map((d, i) => ((days.length - 1 - i) % labelEvery === 0 ? `<text x="${x(i)}" y="${H - 4}" text-anchor="middle">${shortDay(d.day)}</text>` : "")).join("");
+          const peak = Math.max(...days.map((d) => d[l.key]));
+          return `<div class="chart" data-limit="${li}">
+            <div class="name"><b>${l.label}</b> · limit ${show(l, l.max)}${l.unit ? ` ${l.unit}` : ""}${l.key === "storage" ? " total" : " a day"} · peak ${pct(peak / l.max)}</div>
+            <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${l.label} per day as a share of the ${show(l, l.max)} limit, stacked by Worker; peak ${pct(peak / l.max)}. The daily usage table below has the numbers.">
+              ${grid}
+              <line class="limit" x1="${L}" x2="${W - R}" y1="${y(l.max)}" y2="${y(l.max)}" />
+              <text x="${L - 6}" y="${y(l.max) + 4}" text-anchor="end">${tick(l, l.max)}</text>
+              <line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)" />
+              <text x="${L - 6}" y="${y(0) + 4}" text-anchor="end">0</text>
+              ${areas.join("")}
+              ${xLabels}
+              <line class="cross" y1="${T}" y2="${H - B}" visibility="hidden" />
+              <rect x="${L}" y="0" width="${W - L - R}" height="${H}" fill="transparent" />
+            </svg>
+          </div>`;
+        }).join("");
+
+        for (const el of $("charts").querySelectorAll(".chart")) {
+          const l = LIMITS[el.dataset.limit];
+          const svg = el.querySelector("svg");
+          const cross = el.querySelector(".cross");
+          svg.addEventListener("pointermove", (e) => {
+            const box = svg.getBoundingClientRect();
+            const px = ((e.clientX - box.left) / box.width) * W;
+            const i = Math.max(0, Math.min(days.length - 1, Math.round(((px - L) / (W - L - R)) * (days.length - 1))));
+            const d = days[i];
+            cross.setAttribute("x1", x(i));
+            cross.setAttribute("x2", x(i));
+            cross.setAttribute("visibility", "visible");
+            const rows = names.filter((n) => (d.byScript[n]?.[l.key] ?? 0) > 0).reverse()
+              .map((n) => `<div class="row"><i style="background:${color(n)}"></i><span>${esc(n)}</span><span>${show(l, d.byScript[n][l.key])}</span></div>`).join("");
+            const tip = $("tip");
+            tip.innerHTML = `<div class="head">${d.day} · ${pct(d[l.key] / l.max)} of the limit</div>${rows || '<div class="row"><span>No usage</span></div>'}<div class="row"><span>Total</span><span>${show(l, d[l.key])}</span></div>`;
+            tip.hidden = false;
+            const left = e.clientX + 16 + tip.offsetWidth > innerWidth ? e.clientX - 16 - tip.offsetWidth : e.clientX + 16;
+            tip.style.left = `${left}px`;
+            tip.style.top = `${Math.max(8, e.clientY - tip.offsetHeight / 2)}px`;
+          });
+          svg.addEventListener("pointerleave", () => {
+            cross.setAttribute("visibility", "hidden");
+            $("tip").hidden = true;
+          });
+        }
       }
 
       async function load() {
