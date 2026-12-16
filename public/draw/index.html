@@ -6,8 +6,8 @@
     <title>lightdraw</title>
     
 <script type="module">
-import init, * as bindings from '/draw/client-c54fa1f11f9f83eb.js';
-const wasm = await init({ module_or_path: '/draw/client-c54fa1f11f9f83eb_bg.wasm' });
+import init, * as bindings from '/draw/client-21d1346cc3b111e9.js';
+const wasm = await init({ module_or_path: '/draw/client-21d1346cc3b111e9_bg.wasm' });
 
 
 window.wasmBindings = bindings;
@@ -73,6 +73,6 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       .slider output { text-align: right; font-variant-numeric: tabular-nums; }
       .text-edit { position: absolute; box-sizing: border-box; background: rgba(0, 30, 40, 0.8); color: #dff; border: 1px solid #7ff; font: 14px system-ui, sans-serif; resize: none; outline: none; padding: 4px; }
     </style>
-  <link rel="modulepreload" href="/draw/client-c54fa1f11f9f83eb.js" crossorigin="anonymous" integrity="sha384-2m3Mwmeqho9bqNu/ssAU4zfK+BIg2uTcuDydcuSEb6Lr5GgI1t3cou06o5S+3fhp"><link rel="preload" href="/draw/client-c54fa1f11f9f83eb_bg.wasm" crossorigin="anonymous" integrity="sha384-paVJG4BcTGK/u6gYeE0hYPppC9SxujiX9qBL1oKDZ6Nbf814AQpGHCriFyO56kQI" as="fetch" type="application/wasm"></head>
+  <link rel="modulepreload" href="/draw/client-21d1346cc3b111e9.js" crossorigin="anonymous" integrity="sha384-8ptuS7f//uKjoh2ZIkljHVp1GWr9Byj5X0gJCa64AqU9Ulc5xCkTV3hlcHpxG7i8"><link rel="preload" href="/draw/client-21d1346cc3b111e9_bg.wasm" crossorigin="anonymous" integrity="sha384-T5xwtaP8v83Sxay8BTnxRY4I3hn18xuCN8E/3sZnTDdjKmJB34tes2mv7wMK8S/M" as="fetch" type="application/wasm"></head>
   <body></body>
 </html>
