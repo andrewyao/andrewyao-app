@@ -7,8 +7,8 @@
     <title>Light Cricket</title>
     
 <script type="module">
-import init, * as bindings from '/cricket/client-6eff35fee701c268.js';
-const wasm = await init({ module_or_path: '/cricket/client-6eff35fee701c268_bg.wasm' });
+import init, * as bindings from '/cricket/client-51a66ddb88089646.js';
+const wasm = await init({ module_or_path: '/cricket/client-51a66ddb88089646_bg.wasm' });
 
 
 window.wasmBindings = bindings;
@@ -95,7 +95,7 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       #pad.easy .zone[data-key="left"], #pad.easy .zone[data-key="right"], #pad:not(.easy) .zone[data-key="any"] { display: none; }
       #result { font-size: 26px; font-weight: 800; margin: 4px 0 8px; }
     </style>
-  <link rel="modulepreload" href="/cricket/client-6eff35fee701c268.js" crossorigin="anonymous" integrity="sha384-7BjsuWA/vNJD+0PN1OlcXHYMqZY2S6EEEdAzIwPyRu3Vbv/aJnsSogiDQsYD8Xq8"><link rel="preload" href="/cricket/client-6eff35fee701c268_bg.wasm" crossorigin="anonymous" integrity="sha384-sCHpxgdczbT6I+3ij4mUameGY6v71MDhuDFlv5WMQsA3koFrUfWyAktIqH2TWf9L" as="fetch" type="application/wasm"></head>
+  <link rel="modulepreload" href="/cricket/client-51a66ddb88089646.js" crossorigin="anonymous" integrity="sha384-7BjsuWA/vNJD+0PN1OlcXHYMqZY2S6EEEdAzIwPyRu3Vbv/aJnsSogiDQsYD8Xq8"><link rel="preload" href="/cricket/client-51a66ddb88089646_bg.wasm" crossorigin="anonymous" integrity="sha384-xHRM1ruwSS4R/gJt/olImBBtXF4BXYbuqZgiGBe2kPa8cRI/WXX5YQo9Bx+tkcU2" as="fetch" type="application/wasm"></head>
   <body>
     <canvas id="stage"></canvas>
     <div id="loading">Rolling the pitch…</div>
