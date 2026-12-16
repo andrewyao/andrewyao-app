@@ -109,7 +109,8 @@
         for (let t = Date.parse(data.end); t >= Date.parse(data.start); t -= 86_400_000) days.push(new Date(t).toISOString().slice(0, 10));
         const byDay = Object.fromEntries(days.map((d) => [d, blank()]));
         const byScript = {};
-        const script = (ns) => data.namespaces[ns] ?? ns.slice(0, 8);
+        // Deleted Durable Object namespaces keep their history in analytics; leave them out.
+        const live = (r) => r.dimensions.namespaceId in data.namespaces;
         const add = (day, name, key, value) => {
           if (byDay[day]) byDay[day][key] += value;
           (byScript[name] ??= blank())[key] += value;
@@ -117,8 +118,8 @@
         const u = data.usage;
         for (const r of u.workers) add(r.dimensions.date, r.dimensions.scriptName, "workerRequests", r.sum.requests);
         for (const r of u.objects) add(r.dimensions.date, r.dimensions.scriptName, "objectRequests", r.sum.requests);
-        for (const r of u.periodic) {
-          const name = script(r.dimensions.namespaceId);
+        for (const r of u.periodic.filter(live)) {
+          const name = data.namespaces[r.dimensions.namespaceId];
           add(r.dimensions.date, name, "duration", r.sum.duration);
           add(r.dimensions.date, name, "wsIn", r.sum.inboundWebsocketMsgCount);
           add(r.dimensions.date, name, "rowsRead", r.sum.rowsRead);
@@ -126,12 +127,12 @@
         }
         // Storage is a level, not a flow: sum namespaces within a day, and per Worker keep the latest day.
         const latest = {};
-        for (const r of u.storage) {
+        for (const r of u.storage.filter(live)) {
           const { date, namespaceId } = r.dimensions;
           if (byDay[date]) byDay[date].storage += r.max.storedBytes;
           if (!latest[namespaceId] || latest[namespaceId].date < date) latest[namespaceId] = { date, bytes: r.max.storedBytes };
         }
-        for (const [ns, { bytes }] of Object.entries(latest)) (byScript[script(ns)] ??= blank()).storage += bytes;
+        for (const [ns, { bytes }] of Object.entries(latest)) (byScript[data.namespaces[ns]] ??= blank()).storage += bytes;
 
         const counts = {};
         for (const { day, app, name, n } of data.events) (counts[day] ??= {})[`${app}.${name}`] = n;
