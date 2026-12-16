@@ -102,6 +102,9 @@ function start() {
 
   // Camera: tween between poses; `look` adds a little pointer parallax on top.
   const pose = { pos: ENTRANCE.pos.clone(), look: ENTRANCE.look.clone() };
+  // Where the visitor stands in the room: the entrance until they walk, then wherever they last stopped.
+  const roomPose = { pos: ENTRANCE.pos.clone(), look: ENTRANCE.look.clone() };
+  let walked = false;
   let tween = null;
   const pointer = new THREE.Vector2(0, 0);
   const lookOffset = new THREE.Vector3();
@@ -116,14 +119,14 @@ function start() {
     };
   }
 
-  function moveTo(target) {
+  function moveTo(target, ms = 1000) {
     if (reducedMotion) {
       pose.pos.copy(target.pos);
       pose.look.copy(target.look);
       tween = null;
       return;
     }
-    tween = { from: { pos: pose.pos.clone(), look: pose.look.clone() }, to: target, t0: performance.now(), ms: 1000 };
+    tween = { from: { pos: pose.pos.clone(), look: pose.look.clone() }, to: target, t0: performance.now(), ms };
   }
 
   // State lives in the URL hash, so Back, deep links and reloads all agree.
@@ -150,7 +153,7 @@ function start() {
       githubLink.href = ex.github;
       githubLink.hidden = ex.hasWeb && ex.github === ex.href;
     }
-    moveTo(focused ? frameFor(focused) : ENTRANCE);
+    moveTo(focused ? frameFor(focused) : roomPose);
   }
 
   function focus(id) {
@@ -160,6 +163,10 @@ function start() {
 
   function backToRoom() {
     if (!focused) return;
+    clearHash();
+  }
+
+  function clearHash() {
     if (history.state?.museum) history.back();
     else {
       history.replaceState(null, "", location.pathname + location.search);
@@ -184,11 +191,60 @@ function start() {
     });
   }
 
+  // Help: the ? button or key lists the shortcuts. The popover closes itself on Escape or a click outside.
+  const help = document.getElementById("help");
+
   addEventListener("keydown", (e) => {
-    if (e.key === "f" && document.fullscreenEnabled && !e.metaKey && !e.ctrlKey && !e.altKey) toggleFullscreen();
-    if (e.key === "Escape") backToRoom();
-    if (focused && e.key === "ArrowLeft") step(-1);
-    if (focused && e.key === "ArrowRight") step(1);
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
+    if (e.key === "f" && document.fullscreenEnabled) toggleFullscreen();
+    if (e.key === "?") help.togglePopover();
+    if (e.key === "Escape" && !help.matches(":popover-open")) backToRoom();
+    // Page Up / Down or Shift+Space / Space: previous / next app. Space on a button still presses it.
+    const space = e.code === "Space" && !e.target.closest?.("button");
+    if (e.key === "PageUp" || e.key === "PageDown" || space) {
+      e.preventDefault();
+      if (e.repeat) return;
+      held.clear();
+      step(e.key === "PageUp" || (space && e.shiftKey) ? -1 : 1);
+    }
+  });
+
+  // Walking: W/S or ↑/↓ move forward and back, A/D or ←/→ turn. The eye stays level.
+  const WALK_KEYS = {
+    KeyW: "fwd", ArrowUp: "fwd", KeyS: "back", ArrowDown: "back",
+    KeyA: "left", ArrowLeft: "left", KeyD: "right", ArrowRight: "right",
+  };
+  const held = new Set();
+  let running = false; // Shift held: walk faster.
+  addEventListener("keydown", (e) => {
+    running = e.shiftKey;
+    const action = WALK_KEYS[e.code];
+    if (!action || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
+    e.preventDefault();
+    held.add(action);
+    if (e.repeat) return;
+    leavePicture();
+  });
+
+  // Walking or turning off a picture: stay where you are and leave the picture's URL.
+  function leavePicture() {
+    tween = null;
+    ring.visible = false;
+    if (!focused) return;
+    roomPose.pos.copy(pose.pos);
+    roomPose.look.copy(pose.look);
+    walked = true;
+    clearHash();
+  }
+  addEventListener("keyup", (e) => {
+    running = e.shiftKey;
+    held.delete(WALK_KEYS[e.code]);
+  });
+  addEventListener("blur", () => {
+    held.clear();
+    running = false;
   });
 
   // Next / previous exhibit, wrapping around the room. From the room, walk up to the first or last one.
@@ -224,22 +280,94 @@ function start() {
     if (hovered) hovered.frame.material.emissiveIntensity = 0.35;
   }
 
+  // Where a click on the floor would take you, or null when the pointer isn't over the room's floor.
+  const FLOOR = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  function floorSpot() {
+    const hit = raycaster.ray.intersectPlane(FLOOR, new THREE.Vector3());
+    if (!hit || Math.abs(hit.x) > half || hit.z < ROOM.back || hit.z > ROOM.front) return null;
+    hit.x = THREE.MathUtils.clamp(hit.x, -half + WALK.wall, half - WALK.wall);
+    hit.z = THREE.MathUtils.clamp(hit.z, ROOM.back + WALK.wall, ROOM.front - WALK.door);
+    return hit;
+  }
+
+  // A soft ring on the floor marks where a click will walk to.
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(0.26, 0.34, 48),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, depthWrite: false }),
+  );
+  ring.rotation.x = -Math.PI / 2;
+  ring.visible = false;
+  scene.add(ring);
+
+  // Drag to turn: the room follows the pointer, a screen's width turning the view by its field of view.
   const canvas = renderer.domElement;
+  let drag = null; // { x, y, lastX, moved }
+  const yawNow = () => Math.atan2(pose.look.x - pose.pos.x, pose.look.z - pose.pos.z);
+  function faceYaw(yaw) {
+    walk.yaw = yaw;
+    pose.look.set(pose.pos.x + Math.sin(yaw) * WALK.lookAhead, pose.pos.y, pose.pos.z + Math.cos(yaw) * WALK.lookAhead);
+    roomPose.pos.copy(pose.pos);
+    roomPose.look.copy(pose.look);
+    walked = true;
+  }
+
+  canvas.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    drag = { x: e.clientX, y: e.clientY, lastX: e.clientX, moved: false };
+    canvas.setPointerCapture(e.pointerId);
+  });
   canvas.addEventListener("pointermove", (e) => {
-    pointer.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+    if (drag) {
+      if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) <= 6) return;
+      if (!drag.moved) {
+        drag.moved = true;
+        leavePicture();
+        walk.yaw = yawNow();
+        ring.visible = false;
+        setHover(null);
+        canvas.style.cursor = "grabbing";
+      }
+      const hfov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * camera.aspect);
+      faceYaw(walk.yaw + ((e.clientX - drag.lastX) / innerWidth) * hfov);
+      drag.lastX = e.clientX;
+      return;
+    }
     if (e.pointerType !== "mouse") return;
+    pointer.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
     const p = pick(e);
     setHover(p);
+    const spot = p ? null : floorSpot();
+    ring.visible = !!spot;
+    if (spot) ring.position.set(spot.x, 0.01, spot.z);
     canvas.style.cursor = p ? "pointer" : "";
     canvas.title = p ? (p === focused ? `${p.ex.openLabel}` : p.ex.name) : "";
   });
+  const endDrag = () => {
+    if (drag?.moved) canvas.style.cursor = "";
+    // Keep a finished drag around until its click event has been ignored.
+    if (drag) setTimeout(() => (drag = null));
+  };
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+  canvas.addEventListener("pointerleave", () => (ring.visible = false));
 
-  let downAt = null;
-  canvas.addEventListener("pointerdown", (e) => (downAt = { x: e.clientX, y: e.clientY }));
   canvas.addEventListener("click", (e) => {
-    if (downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 6) return;
+    if (drag?.moved) return;
     const p = pick(e);
-    if (!p) return backToRoom();
+    if (!p) {
+      // Click the floor to walk there, still facing the same way.
+      const spot = floorSpot();
+      if (!spot) return backToRoom();
+      spot.y = ENTRANCE.pos.y;
+      const yaw = yawNow();
+      const dist = spot.distanceTo(pose.pos);
+      roomPose.pos.copy(spot);
+      roomPose.look.set(spot.x + Math.sin(yaw) * WALK.lookAhead, spot.y, spot.z + Math.cos(yaw) * WALK.lookAhead);
+      walked = true;
+      ring.visible = false;
+      if (focused) return clearHash();
+      return moveTo(roomPose, THREE.MathUtils.clamp(400 + dist * 90, 500, 1800));
+    }
     if (p === focused) {
       if (p.ex.hasWeb) location.href = p.ex.href;
     }
@@ -260,7 +388,10 @@ function start() {
     // Stand back until the side walls' nearest exhibits are inside the horizontal view, with a little margin.
     const hfov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * camera.aspect);
     ENTRANCE.pos.z = Math.min(nearestZ + (1.1 * half) / Math.tan(hfov / 2), ROOM.front - 0.5);
-    if (!focused && !tween) pose.pos.copy(ENTRANCE.pos);
+    if (!walked) {
+      roomPose.pos.copy(ENTRANCE.pos);
+      if (!focused && !tween) pose.pos.copy(ENTRANCE.pos);
+    }
     if (focused) {
       const t = frameFor(focused);
       pose.pos.copy(t.pos);
@@ -275,7 +406,51 @@ function start() {
   sync();
 
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+  // Looking as far ahead as the entrance view does keeps the pointer parallax the same size while walking.
+  const WALK = { speed: 3.5, run: 2, turn: THREE.MathUtils.degToRad(100), wall: 0.7, door: 0.5, lookAhead: ENTRANCE.pos.z - ENTRANCE.look.z };
+  const walk = { active: false, yaw: 0, speed: 0, turn: 0 };
+  let last = performance.now();
+
+  function walkStep(dt) {
+    const k = 1 - Math.exp(-dt * 10);
+    const axis = (a, b) => (held.has(a) ? 1 : 0) - (held.has(b) ? 1 : 0);
+    // A click or Page Up/Down mid-glide: the camera flight takes over.
+    if (tween && !held.size) {
+      Object.assign(walk, { active: false, speed: 0, turn: 0 });
+      return;
+    }
+    if (held.size && !walk.active) {
+      walk.active = true;
+      walk.yaw = Math.atan2(pose.look.x - pose.pos.x, pose.look.z - pose.pos.z);
+    }
+    if (!walk.active) return;
+    if (held.size) tween = null;
+    walk.speed += (axis("fwd", "back") * WALK.speed * (running ? WALK.run : 1) - walk.speed) * k;
+    walk.turn += (axis("left", "right") * WALK.turn - walk.turn) * k;
+    if (!held.size && Math.abs(walk.speed) < 1e-3 && Math.abs(walk.turn) < 1e-3) {
+      walk.active = false;
+      return;
+    }
+    walk.yaw += walk.turn * dt;
+    const p = pose.pos;
+    p.x += Math.sin(walk.yaw) * walk.speed * dt;
+    p.z += Math.cos(walk.yaw) * walk.speed * dt;
+    p.y += (ENTRANCE.pos.y - p.y) * k;
+    p.x = THREE.MathUtils.clamp(p.x, -half + WALK.wall, half - WALK.wall);
+    p.z = THREE.MathUtils.clamp(p.z, ROOM.back + WALK.wall, ROOM.front - WALK.door);
+    pose.look.set(p.x + Math.sin(walk.yaw) * WALK.lookAhead, p.y, p.z + Math.cos(walk.yaw) * WALK.lookAhead);
+    if (!focused) {
+      roomPose.pos.copy(pose.pos);
+      roomPose.look.copy(pose.look);
+      walked = true;
+    }
+  }
+
   renderer.setAnimationLoop((now) => {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    if (drag?.moved) tween = null;
+    walkStep(dt);
     if (tween) {
       const t = Math.min(1, (now - tween.t0) / tween.ms);
       const k = ease(t);
@@ -283,9 +458,9 @@ function start() {
       pose.look.lerpVectors(tween.from.look, tween.to.look, k);
       if (t === 1) tween = null;
     }
-    // Narrow screens see less of the room, so pointer / touch drags look further around.
+    // The view leans a little toward the mouse; narrow screens see less of the room, so it leans further.
     const sway = focused ? 0 : 1.2 / Math.min(camera.aspect, 1) ** 2;
-    lookOffset.lerp(new THREE.Vector3(pointer.x * sway * 1.6, pointer.y * sway * 0.5, 0), reducedMotion ? 1 : 0.06);
+    if (!drag?.moved) lookOffset.lerp(new THREE.Vector3(pointer.x * sway * 1.6, pointer.y * sway * 0.5, 0), reducedMotion ? 1 : 0.06);
     camera.position.copy(pose.pos);
     camera.lookAt(pose.look.clone().add(lookOffset.clone().applyQuaternion(camera.quaternion)));
     renderer.render(scene, camera);
@@ -547,23 +722,6 @@ function buildRoom(scene, maxAniso) {
     m.position.set(0, ROOM.h + 0.35, z);
     scene.add(m);
   }
-
-  // A bench in the middle of the gallery.
-  const oak = new THREE.MeshStandardMaterial({ map: wood, color: 0xd8b48c, roughness: 0.4 });
-  const steel = new THREE.MeshStandardMaterial({ color: 0x1c1c1c, roughness: 0.35, metalness: 0.9 });
-  const seat = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 3.2), oak);
-  seat.position.set(0, 0.46, -5.5);
-  const parts = [seat];
-  for (const dz of [-1.3, 1.3]) {
-    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.42, 0.06), steel);
-    leg.position.set(0, 0.21, -5.5 + dz);
-    parts.push(leg);
-  }
-  for (const p of parts) scene.add(p);
-  const benchShadow = dropShadow(0.9, 2.8, 0, 0, 0.3);
-  benchShadow.rotation.x = -Math.PI / 2;
-  benchShadow.position.set(0, 0.005, -5.5);
-  scene.add(benchShadow);
 
   scene.add(new THREE.HemisphereLight(0xfff6ea, 0xc9c5bf, 0.55));
   const sky = new THREE.DirectionalLight(0xf4f1ff, 0.5);
