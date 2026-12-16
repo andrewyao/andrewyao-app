@@ -1,9 +1,21 @@
 name = "andrewyao-app"
+main = "src/worker.js"
 compatibility_date = "2026-11-01"
 routes = [{ pattern = "andrewyao.app", custom_domain = true }]
 
+# Files are served first; the Worker only sees /api/* and paths with no file.
 [assets]
 directory = "public"
+binding = "ASSETS"
+
+# Daily usage-event counts (src/worker.js). Secrets, set with
+# `npx wrangler secret put <NAME>`: ACCOUNT_ID, CF_API_TOKEN (Account Analytics
+# Read and Workers Scripts Read), STATS_KEY (the password /stats/ asks for).
+[[d1_databases]]
+binding = "USAGE"
+database_name = "andrewyao_usage"
+database_id = "bf833d51-36b9-4af3-9d19-b83b0e780851"
+migrations_dir = "migrations"
 
 # Rooms moved to lightdraw's own Worker, routed at andrewyao.app/draw/ws/*.
 # This deletes the old Room class here, and the rooms it stored.

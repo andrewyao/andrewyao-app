@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Usage · andrewyao.app</title>
+    <style>
+      :root { color-scheme: dark; --bg: #0e0c0a; --panel: #17130f; --line: rgb(255 240 220 / .12); --text: #f4ede2; --dim: #a89d8c; --accent: #e8c77a; --ok: #7fc99a; --warn: #e8b35a; --bad: #ef7a6a; }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, sans-serif; }
+      main { max-width: 1180px; margin: 0 auto; padding: 32px 20px 64px; }
+      header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-bottom: 24px; }
+      h1 { margin: 0; font: 600 28px/1.2 Georgia, serif; }
+      h2 { margin: 36px 0 4px; font: 600 18px/1.3 Georgia, serif; }
+      .sub { color: var(--dim); font-size: 13px; margin: 0 0 12px; }
+      header .sub { margin: 0; }
+      header nav { margin-left: auto; display: flex; gap: 8px; }
+      button, input, select { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; }
+      button { cursor: pointer; }
+      button:hover, button:focus-visible, select:focus-visible, input:focus-visible { border-color: var(--accent); outline: none; }
+      a { color: var(--accent); }
+      .meters { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+      .meter { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+      .meter .name { color: var(--dim); font-size: 13px; }
+      .meter .value { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+      .meter .value small { font-size: 13px; font-weight: 400; color: var(--dim); }
+      .bar { height: 6px; border-radius: 99px; background: rgb(255 255 255 / .08); margin: 8px 0 6px; overflow: hidden; }
+      .bar i { display: block; height: 100%; border-radius: 99px; background: var(--ok); }
+      .warn .bar i { background: var(--warn); }
+      .bad .bar i { background: var(--bad); }
+      .meter .peak { font-size: 12px; color: var(--dim); }
+      .scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+      table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 14px; }
+      th, td { padding: 7px 12px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
+      th { font-size: 12px; font-weight: 600; color: var(--dim); background: var(--panel); position: sticky; top: 0; }
+      th:first-child, td:first-child { text-align: left; }
+      tr:last-child td { border-bottom: 0; }
+      td.warn { color: var(--warn); }
+      td.bad { color: var(--bad); font-weight: 600; }
+      td.zero { color: rgb(255 255 255 / .25); }
+      tfoot td { font-weight: 600; background: var(--panel); }
+      .login { max-width: 360px; margin: 18vh auto 0; display: grid; gap: 10px; }
+      .error { color: var(--bad); }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <form class="login" id="login" hidden>
+        <h1>Usage</h1>
+        <p class="sub">Enter the STATS_KEY set on the andrewyao-app Worker.</p>
+        <input id="key" type="password" autocomplete="current-password" placeholder="Key" required />
+        <button>Open</button>
+        <p class="error" id="login-error"></p>
+      </form>
+
+      <div id="report" hidden>
+        <header>
+          <h1>Usage</h1>
+          <p class="sub" id="range"></p>
+          <nav>
+            <select id="days" aria-label="Days shown">
+              <option value="7">7 days</option>
+              <option value="14" selected>14 days</option>
+              <option value="31">31 days</option>
+            </select>
+            <button id="refresh">Refresh</button>
+            <button id="logout">Forget key</button>
+          </nav>
+        </header>
+        <p class="error" id="error"></p>
+
+        <h2>Today against the free-plan limits</h2>
+        <p class="sub">Account-wide, so every Worker shares them. They reset at 00:00 UTC; storage is a running total.</p>
+        <div class="meters" id="meters"></div>
+
+        <h2>Daily usage</h2>
+        <p class="sub">Durable Object requests are billed requests: invocations plus incoming WebSocket messages divided by 20. Amber is over half a limit, red over 80%.</p>
+        <div class="scroll"><table id="daily"></table></div>
+
+        <h2>App events</h2>
+        <p class="sub">Counted by each app's beacon to /api/e. Best effort, so treat them as close estimates.</p>
+        <div class="scroll"><table id="events"></table></div>
+
+        <h2>By Worker</h2>
+        <p class="sub">Totals over the days shown. The name opens that Worker in the Cloudflare dashboard.</p>
+        <div class="scroll"><table id="workers"></table></div>
+      </div>
+    </main>
+
+    <script type="module">
+      const LIMITS = [
+        { key: "workerRequests", label: "Worker requests", max: 100_000 },
+        { key: "billedRequests", label: "Durable Object requests", max: 100_000 },
+        { key: "duration", label: "Durable Object duration", max: 13_000, unit: "GB-s" },
+        { key: "rowsRead", label: "SQLite rows read", max: 5_000_000 },
+        { key: "rowsWritten", label: "SQLite rows written", max: 100_000 },
+        { key: "storage", label: "Storage", max: 5e9, bytes: true },
+      ];
+      const KEY = "stats-key";
+      const $ = (id) => document.getElementById(id);
+
+      const blank = () => ({ workerRequests: 0, objectRequests: 0, wsIn: 0, duration: 0, rowsRead: 0, rowsWritten: 0, storage: 0 });
+      const withBilled = (u) => ({ ...u, billedRequests: u.objectRequests + u.wsIn / 20 });
+
+      function model(data) {
+        const days = [];
+        for (let t = Date.parse(data.end); t >= Date.parse(data.start); t -= 86_400_000) days.push(new Date(t).toISOString().slice(0, 10));
+        const byDay = Object.fromEntries(days.map((d) => [d, blank()]));
+        const byScript = {};
+        const script = (ns) => data.namespaces[ns] ?? ns.slice(0, 8);
+        const add = (day, name, key, value) => {
+          if (byDay[day]) byDay[day][key] += value;
+          (byScript[name] ??= blank())[key] += value;
+        };
+        const u = data.usage;
+        for (const r of u.workers) add(r.dimensions.date, r.dimensions.scriptName, "workerRequests", r.sum.requests);
+        for (const r of u.objects) add(r.dimensions.date, r.dimensions.scriptName, "objectRequests", r.sum.requests);
+        for (const r of u.periodic) {
+          const name = script(r.dimensions.namespaceId);
+          add(r.dimensions.date, name, "duration", r.sum.duration);
+          add(r.dimensions.date, name, "wsIn", r.sum.inboundWebsocketMsgCount);
+          add(r.dimensions.date, name, "rowsRead", r.sum.rowsRead);
+          add(r.dimensions.date, name, "rowsWritten", r.sum.rowsWritten);
+        }
+        // Storage is a level, not a flow: sum namespaces within a day, and per Worker keep the latest day.
+        const latest = {};
+        for (const r of u.storage) {
+          const { date, namespaceId } = r.dimensions;
+          if (byDay[date]) byDay[date].storage += r.max.storedBytes;
+          if (!latest[namespaceId] || latest[namespaceId].date < date) latest[namespaceId] = { date, bytes: r.max.storedBytes };
+        }
+        for (const [ns, { bytes }] of Object.entries(latest)) (byScript[script(ns)] ??= blank()).storage += bytes;
+
+        const counts = {};
+        for (const { day, app, name, n } of data.events) (counts[day] ??= {})[`${app}.${name}`] = n;
+        const eventKeys = Object.entries(data.apps).flatMap(([app, names]) => names.map((name) => `${app}.${name}`));
+
+        return {
+          days: days.map((day) => ({ day, ...withBilled(byDay[day]) })),
+          scripts: Object.entries(byScript).map(([name, v]) => ({ name, ...withBilled(v) })).sort((a, b) => b.billedRequests + b.workerRequests - a.billedRequests - a.workerRequests),
+          counts,
+          eventKeys,
+          account: data.account,
+        };
+      }
+
+      const num = (v) => Math.round(v).toLocaleString();
+      const bytes = (v) => (v >= 1e9 ? `${(v / 1e9).toFixed(2)} GB` : v >= 1e6 ? `${(v / 1e6).toFixed(1)} MB` : `${Math.round(v / 1e3)} KB`);
+      const show = (limit, v) => (limit.bytes ? bytes(v) : num(v));
+      const level = (share) => (share > 0.8 ? "bad" : share > 0.5 ? "warn" : "");
+      const pct = (share) => `${share < 0.001 && share > 0 ? "<0.1" : (share * 100).toFixed(share < 0.1 ? 1 : 0)}%`;
+      const esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+
+      function render(m) {
+        $("range").textContent = `${m.days.at(-1).day} to ${m.days[0].day}, UTC`;
+        const today = m.days[0];
+        // Today's storage sample can lag; fall back to the newest day that has one.
+        const storage = m.days.find((d) => d.storage > 0)?.storage ?? 0;
+        $("meters").innerHTML = LIMITS.map((l) => {
+          const value = l.key === "storage" ? storage : today[l.key];
+          const share = value / l.max;
+          const peak = l.key === "storage" ? null : m.days.reduce((a, d) => (d[l.key] > a[l.key] ? d : a));
+          return `<div class="meter ${level(share)}">
+            <div class="name">${l.label}</div>
+            <div class="value">${pct(share)} <small>${show(l, value)} of ${show(l, l.max)}${l.unit ? ` ${l.unit}` : ""}</small></div>
+            <div class="bar"><i style="width:${Math.min(share * 100, 100)}%"></i></div>
+            <div class="peak">${peak ? `Highest day: ${peak.day}, ${show(l, peak[l.key])} (${pct(peak[l.key] / l.max)})` : "Total stored across all objects"}</div>
+          </div>`;
+        }).join("");
+
+        const cell = (l, v) => {
+          const share = v / l.max;
+          return `<td class="${v === 0 ? "zero" : level(share)}" title="${pct(share)} of the limit">${show(l, v)}</td>`;
+        };
+        $("daily").innerHTML = `<thead><tr><th>Day</th>${LIMITS.map((l) => `<th>${l.label}${l.unit ? ` (${l.unit})` : ""}</th>`).join("")}<th>WS messages in</th></tr></thead>
+          <tbody>${m.days.map((d) => `<tr><td>${d.day}</td>${LIMITS.map((l) => cell(l, d[l.key])).join("")}<td class="${d.wsIn ? "" : "zero"}">${num(d.wsIn)}</td></tr>`).join("")}</tbody>`;
+
+        const total = (key) => m.days.reduce((s, d) => s + (m.counts[d.day]?.[key] ?? 0), 0);
+        const label = (key) => key.replace(".", " · ").replaceAll("_", " ");
+        $("events").innerHTML = `<thead><tr><th>Day</th>${m.eventKeys.map((k) => `<th>${esc(label(k))}</th>`).join("")}</tr></thead>
+          <tbody>${m.days.map((d) => `<tr><td>${d.day}</td>${m.eventKeys.map((k) => {
+            const n = m.counts[d.day]?.[k] ?? 0;
+            return `<td class="${n ? "" : "zero"}">${num(n)}</td>`;
+          }).join("")}</tr>`).join("")}</tbody>
+          <tfoot><tr><td>Total</td>${m.eventKeys.map((k) => `<td>${num(total(k))}</td>`).join("")}</tr></tfoot>`;
+
+        const link = (name) => `https://dash.cloudflare.com/${m.account}/workers/services/view/${encodeURIComponent(name)}/production/metrics`;
+        $("workers").innerHTML = `<thead><tr><th>Worker</th><th>Worker requests</th><th>DO requests</th><th>DO duration (GB-s)</th><th>WS messages in</th><th>Rows read</th><th>Rows written</th><th>Storage</th></tr></thead>
+          <tbody>${m.scripts.map((s) => `<tr><td><a href="${link(s.name)}" target="_blank" rel="noopener">${esc(s.name)}</a></td>
+            <td>${num(s.workerRequests)}</td><td>${num(s.billedRequests)}</td><td>${num(s.duration)}</td><td>${num(s.wsIn)}</td>
+            <td>${num(s.rowsRead)}</td><td>${num(s.rowsWritten)}</td><td>${s.storage ? bytes(s.storage) : "—"}</td></tr>`).join("")}</tbody>`;
+      }
+
+      async function load() {
+        const key = localStorage.getItem(KEY);
+        if (!key) return showLogin("");
+        $("error").textContent = "";
+        $("refresh").disabled = true;
+        $("login").hidden = true;
+        $("report").hidden = false;
+        $("range").textContent = "Loading…";
+        try {
+          const res = await fetch(`/api/stats?days=${$("days").value}`, { headers: { authorization: `Bearer ${key}` } });
+          const data = await res.json();
+          if (res.status === 401) return showLogin("That key didn't work.");
+          if (!res.ok) throw new Error(data.error ?? `HTTP ${res.status}`);
+          $("login").hidden = true;
+          $("report").hidden = false;
+          render(model(data));
+        } catch (e) {
+          $("login").hidden = true;
+          $("report").hidden = false;
+          $("error").textContent = `Couldn't load usage: ${e.message}`;
+        } finally {
+          $("refresh").disabled = false;
+        }
+      }
+
+      function showLogin(message) {
+        localStorage.removeItem(KEY);
+        $("report").hidden = true;
+        $("login").hidden = false;
+        $("login-error").textContent = message;
+        $("key").focus();
+      }
+
+      $("login").addEventListener("submit", (e) => {
+        e.preventDefault();
+        localStorage.setItem(KEY, $("key").value);
+        $("key").value = "";
+        load();
+      });
+      $("refresh").addEventListener("click", load);
+      $("days").addEventListener("change", load);
+      $("logout").addEventListener("click", () => showLogin(""));
+      load();
+    </script>
+  </body>
+</html>

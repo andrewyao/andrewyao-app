@@ -1,7 +1,8 @@
 # andrewyao.app
 
-Static files only. Cloudflare serves `public/` from the `andrewyao-app` Worker,
-bound to the `andrewyao.app` custom domain. Pushing to `main` deploys it through
+Cloudflare serves `public/` from the `andrewyao-app` Worker, bound to the
+`andrewyao.app` custom domain. Files are served first; `src/worker.js` only
+handles `/api/*` (see [Usage stats](#usage-stats)). Pushing to `main` deploys it through
 Workers Builds.
 
 `public/draw/` is the [lightdraw](https://github.com/andrewyao/lightdraw)
@@ -93,6 +94,36 @@ Three.js is vendored as one file. After bumping `three` in `package.json`:
 ```sh
 npm install && npm run vendor
 ```
+
+## Usage stats
+
+Each app's web client calls `usage::track(name)`, which sends
+`{"app","name"}` with `navigator.sendBeacon` to `POST /api/e`. The Worker checks
+the pair against `EVENTS` in `src/worker.js` and adds 1 to that UTC day's row
+in the `andrewyao_usage` D1 database (`migrations/`).
+
+| App | Event | When |
+| --- | --- | --- |
+| cricket | game_started | Play or play again |
+| draw | document_created | New document, including a first visit's |
+| draw | session_started | A page opens a document |
+| explore | town_reached | The player arrives at a town other than their last one |
+| life | game_started | Entering the game from the name or make-yourself screen |
+| seek, xmas | game_started | The host clicks Start |
+
+[andrewyao.app/stats/](https://andrewyao.app/stats/) shows the counts per day,
+and the account's daily Workers and Durable Objects usage against the free-plan
+limits, from Cloudflare's GraphQL Analytics API. It asks for `STATS_KEY`.
+
+Set three secrets once with `npx wrangler secret put <NAME>`:
+
+- `ACCOUNT_ID`: the Cloudflare account ID.
+- `CF_API_TOKEN`: an API token with Account Analytics Read and Workers Scripts
+  Read.
+- `STATS_KEY`: any long password for the page.
+
+To add an event, add it to `EVENTS` and call `usage::track` in the app. Anyone
+can post to `/api/e`, so the counts are estimates, not an audit.
 
 ## Run locally
 
