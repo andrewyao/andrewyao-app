@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Light Waltz</title>
-    <script type="module" crossorigin src="/waltz/assets/index-CnBfxOcl.js"></script>
-    <link rel="stylesheet" crossorigin href="/waltz/assets/index-DeBxr813.css">
+    <script type="module" crossorigin src="/waltz/assets/index-BalyYhgj.js"></script>
+    <link rel="stylesheet" crossorigin href="/waltz/assets/index-COooMNL7.css">
   </head>
   <body>
     <div id="app">
@@ -50,10 +50,13 @@
           <div id="hudStep"></div>
         </div>
         <div id="viewBar">
-          <label class="check"><input id="music" type="checkbox" checked /> Music</label>
-          <label class="check"><input id="showPrints" type="checkbox" checked /> Footprints</label>
+          <button id="gearToggle" aria-label="Settings" aria-expanded="false">⚙</button>
+          <div id="viewMenu">
+            <label class="check"><input id="music" type="checkbox" checked /> Music</label>
+            <label class="check"><input id="showPrints" type="checkbox" checked /> Footprints</label>
+            <button id="graphToggle">Figure graph</button>
+          </div>
           <button id="sideToggle">Routine</button>
-          <button id="graphToggle">Figure graph</button>
         </div>
         <section id="graphPanel" hidden>
           <header>
