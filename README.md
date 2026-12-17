@@ -18,7 +18,8 @@ at `andrewyao.app/seek/ws/*`.
 ## Update lightdraw
 
 ```sh
-cd ../lightdraw && scripts/deploy-web.sh
+(cd ../lightdraw && scripts/deploy-web.sh)
+node scripts/app-pages.mjs draw
 ```
 
 That deploys the rooms Worker and rebuilds `public/draw`. Then commit and push
@@ -27,7 +28,8 @@ here, so the client and the Worker come from the same lightdraw revision.
 ## Update lightandseek
 
 ```sh
-cd ../lightandseek && scripts/deploy-web.sh
+(cd ../lightandseek && scripts/deploy-web.sh)
+node scripts/app-pages.mjs seek
 ```
 
 Then commit and push here, as for lightdraw.
@@ -40,7 +42,8 @@ rooms, at `/explore/ws/{room}`, are a Worker in lightandexplore
 ## Update lightandexplore
 
 ```sh
-cd ../lightandexplore && scripts/deploy-web.sh
+(cd ../lightandexplore && scripts/deploy-web.sh)
+node scripts/app-pages.mjs explore
 ```
 
 Then commit and push here, as for lightdraw.
@@ -52,7 +55,8 @@ no server part.
 ## Update lightlifesim
 
 ```sh
-cd ../lightlifesim && scripts/deploy-web.sh
+(cd ../lightlifesim && scripts/deploy-web.sh)
+node scripts/app-pages.mjs life
 ```
 
 Then commit and push here.
@@ -64,7 +68,8 @@ has no server part.
 ## Update lightcricket
 
 ```sh
-cd ../lightcricket && scripts/deploy-web.sh
+(cd ../lightcricket && scripts/deploy-web.sh)
+node scripts/app-pages.mjs cricket
 ```
 
 Then commit and push here.
@@ -76,7 +81,8 @@ no server part.
 ## Update lightwaltz
 
 ```sh
-cd ../lightwaltz && scripts/deploy-web.sh
+(cd ../lightwaltz && scripts/deploy-web.sh)
+node scripts/app-pages.mjs waltz
 ```
 
 Then commit and push here.
@@ -105,6 +111,25 @@ Three.js is vendored as one file. After bumping `three` in `package.json`:
 
 ```sh
 npm install && npm run vendor
+```
+
+## Search engines
+
+`public/robots.txt` points crawlers at `public/sitemap.xml`, which lists the
+museum and each web app. Add a new app's path there.
+
+Each app's `deploy-web.sh` replaces its `index.html`, so
+`scripts/app-pages.mjs` puts the search-engine text back after every release:
+the title, meta description, canonical URL and share tags, and a heading and
+paragraph in the body for crawlers and screen readers. The description and
+GitHub link come from the project's `showcase/showcase.json`; the page titles,
+and all of lightwaltz's text (it has no showcase), are in the script's `APPS`.
+`scripts/deploy-all.sh` runs it; after running a `deploy-web.sh` by hand, run
+it yourself:
+
+```sh
+node scripts/app-pages.mjs        # every app
+node scripts/app-pages.mjs seek   # one app
 ```
 
 ## Usage stats

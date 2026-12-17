@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Runs each project's scripts/deploy-web.sh (from its sibling checkout), commits
-# what it wrote into public/<name> as "New release for <name>", rebuilds the
-# museum from every project's showcase/ folder (scripts/sync-museum.mjs), then
-# pushes once.
+# Runs each project's scripts/deploy-web.sh (from its sibling checkout), adds the
+# page's search-engine text (scripts/app-pages.mjs), commits public/<name> as
+# "New release for <name>", rebuilds the museum from every project's showcase/
+# folder (scripts/sync-museum.mjs), then pushes once.
 #
 #   scripts/deploy-all.sh              # every project below
 #   scripts/deploy-all.sh seek xmas    # just these
@@ -58,6 +58,7 @@ for name in ${TARGETS[@]+"${TARGETS[@]}"}; do
   repo="$(repo_for "$name")"
   echo "==> [$name] $repo/scripts/deploy-web.sh"
   ANDREWYAO_APP_DIR="$SITE_DIR" "$PARENT/$repo/scripts/deploy-web.sh"
+  node "$SITE_DIR/scripts/app-pages.mjs" "$name"
 
   git -C "$SITE_DIR" add -A -- "public/$name"
   if git -C "$SITE_DIR" diff --cached --quiet -- "public/$name"; then
