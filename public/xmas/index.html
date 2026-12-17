@@ -3,21 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-    <title>Light &amp; Christmas – multiplayer Christmas freeze tag</title>
-    <!-- app-pages:start -->
-    <meta name="description" content="Christmas freeze-tag in a toy-sized living room. Fly Santa's sleigh and tag the gingerbread men, candy canes and elves, while the hiders sneak back to the tree to thaw their friends." />
-    <link rel="canonical" href="https://andrewyao.app/xmas/" />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://andrewyao.app/xmas/" />
-    <meta property="og:title" content="Light &amp; Christmas – multiplayer Christmas freeze tag" />
-    <meta property="og:description" content="Christmas freeze-tag in a toy-sized living room. Fly Santa's sleigh and tag the gingerbread men, candy canes and elves, while the hiders sneak back to the tree to thaw their friends." />
-    <meta property="og:image" content="https://andrewyao.app/museum/lightandxmas.jpg" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <!-- app-pages:end -->
+    <title>Light &amp; Christmas · multiplayer freeze tag</title>
+    <meta name="description" content="Online multiplayer Christmas freeze tag. Hide from Santa with friends in a toy-scale living room, or play Santa and tag them all.">
     
 <script type="module">
-import init, * as bindings from '/xmas/client-806e86fde420052e.js';
-const wasm = await init({ module_or_path: '/xmas/client-806e86fde420052e_bg.wasm' });
+import init, * as bindings from '/xmas/client-619d70b0e16182e6.js';
+const wasm = await init({ module_or_path: '/xmas/client-619d70b0e16182e6_bg.wasm' });
 
 
 window.wasmBindings = bindings;
@@ -28,7 +19,7 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
 </script>
     
     <style>
-      html, body { margin: 0; height: 100%; overflow: hidden; background: #0e1f17; color: #fbf4e4; font: 14px system-ui, sans-serif; }
+      html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #0e1f17; color: #fbf4e4; font: 14px system-ui, sans-serif; }
       .app { position: fixed; inset: 0; }
       .stage { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
       button { background: rgba(255, 255, 255, 0.08); color: inherit; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 6px; padding: 5px 10px; font: inherit; cursor: pointer; }
@@ -288,13 +279,6 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       .standings .points { font-weight: 700; color: #f1c75b; }
       .standings tr.you td { background: rgba(241, 199, 91, 0.12); }
     </style>
-  <link rel="modulepreload" href="/xmas/client-806e86fde420052e.js" crossorigin="anonymous" integrity="sha384-/7KDDsMAHAnOTX2xghnXoz5B8Rkr22WQ7uZrWZpWd8MIAww9xJCFDhdrlhss9Rui"><link rel="preload" href="/xmas/client-806e86fde420052e_bg.wasm" crossorigin="anonymous" integrity="sha384-ruMqRnR9Ryls/6YoxovzB/759RakDNeqX4mo0/E8EwwiBT20RJIFCAztr7tF84M1" as="fetch" type="application/wasm"></head>
-  <body>
-    <!-- app-pages:start -->
-    <section style="position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0">
-      <h1>Light &amp; Christmas</h1>
-      <p>Christmas freeze-tag in a toy-sized living room. Fly Santa's sleigh and tag the gingerbread men, candy canes and elves, while the hiders sneak back to the tree to thaw their friends.</p>
-      <p>Made by <a href="https://andrewyao.app/">Andrew Yao</a>. <a href="https://github.com/andrewyao/lightandxmas">Source on GitHub</a>.</p>
-    </section>
-    <!-- app-pages:end --></body>
+  <link rel="modulepreload" href="/xmas/client-619d70b0e16182e6.js" crossorigin="anonymous" integrity="sha384-xwqjN1G6Yt5QgU9nvIysJOrkBndNlIIBx6KaAKTNVXU2Nv6rDDUhiG1NybBhYORW"><link rel="preload" href="/xmas/client-619d70b0e16182e6_bg.wasm" crossorigin="anonymous" integrity="sha384-5C3WAy1/s5TNaDWiGjDFVNAq124+gZiMzsjy7YmqNNnV3tqDnuljR2HjJAYDquSG" as="fetch" type="application/wasm"></head>
+  <body></body>
 </html>
