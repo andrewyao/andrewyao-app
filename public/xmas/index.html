@@ -7,8 +7,8 @@
     <meta name="description" content="Online multiplayer Christmas freeze tag. Hide from Santa with friends in a toy-scale living room, or play Santa and tag them all.">
     
 <script type="module">
-import init, * as bindings from '/xmas/client-a806ed598aef7320.js';
-const wasm = await init({ module_or_path: '/xmas/client-a806ed598aef7320_bg.wasm' });
+import init, * as bindings from '/xmas/client-806e86fde420052e.js';
+const wasm = await init({ module_or_path: '/xmas/client-806e86fde420052e_bg.wasm' });
 
 
 window.wasmBindings = bindings;
@@ -72,7 +72,9 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       .pad { --travel: 40px; align-items: center; justify-content: center; }
       .pad > * { position: absolute; pointer-events: none; }
       .pad .slot { width: 46px; height: 126px; border-radius: 23px; background: rgba(0, 0, 0, 0.3); box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.5); }
+      .pad.left { left: 18px; } .pad.right { right: 18px; }
       .pad.turn .slot { width: 126px; height: 46px; }
+      .pad.walk .slot { width: 126px; height: 126px; border-radius: 50%; }
       .pad .end { font-size: 15px; color: #fbf4e4; opacity: 0.55; }
       .pad.lift .end:nth-of-type(1) { top: 14px; } .pad.lift .end:nth-of-type(2) { bottom: 14px; }
       .pad.turn .end:nth-of-type(1) { left: 16px; } .pad.turn .end:nth-of-type(2) { right: 16px; }
@@ -90,7 +92,7 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
         .status { left: 50%; right: auto; transform: translateX(-50%); bottom: 4px; text-align: center; white-space: nowrap; }
         .status .gpu, .status .perf { display: none; }
       }
-      .jump { position: absolute; right: 56px; bottom: 194px; width: 72px; height: 72px; border-radius: 50%; font-size: 18px; font-weight: 700; background: rgba(80, 230, 255, 0.28); border: 2px solid rgba(80, 230, 255, 0.8); touch-action: none; }
+      .jump { position: absolute; right: 34px; bottom: 46px; width: 116px; height: 116px; border-radius: 50%; font-size: 20px; font-weight: 700; background: rgba(80, 230, 255, 0.28); border: 2px solid rgba(80, 230, 255, 0.8); touch-action: none; z-index: 1; }
       .home {
         background:
           radial-gradient(1.5px 1.5px at 20% 38%, #fff8, transparent) 0 0/91px 117px,
@@ -103,7 +105,7 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
         box-shadow: inset 0 1px #ffedbc26, 0 22px 72px #0006;
         scrollbar-width: thin; scrollbar-color: #f1c75b66 transparent;
       }
-      .lobby .eyebrow, .tile small {
+      .lobby .eyebrow {
         margin: 0 0 4px; color: #f6cf79; text-transform: uppercase;
         font-size: 11px; font-weight: 750; letter-spacing: .16em;
       }
@@ -112,28 +114,19 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       .lobby h2 { font-size: 11px; letter-spacing: .1em; color: #b9d7ce; opacity: 1; }
       .availability { margin: 8px 0 18px; color: #c3dfd6; }
       .pitch { margin: 10px 0 0; max-width: 46ch; color: #d6eae2; font-size: 15px; line-height: 1.45; }
-      .browser { width: min(800px, 94%); }
-      .browser:has(.tile:nth-child(3):last-child) { width: min(614px, 94%); }
-      .browser:has(.tile:nth-child(2):last-child), .browser:has(.tile:only-child) { width: min(454px, 94%); }
-      .browser h1 { font-size: clamp(32px, 5vw, 44px); }
-      .rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(156px, 100%), 1fr)); gap: 14px; }
+      .browser { width: min(560px, 94%); text-align: center; }
+      .browser .pitch { margin: 14px auto 22px; }
+      .lobby h1.title { font-size: clamp(40px, 9vw, 68px); line-height: 1.02; color: #f1c75b; text-shadow: 0 3px 18px #edb44c55; }
+      .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+      .actions .start, .actions .join { flex: 1 1 150px; }
+      .actions .start { flex-basis: 100%; }
+      .lobby .actions .start { margin-top: 0; }
+      .browser .actions .start:only-child { font-size: 26px; padding-block: 20px; }
+      .lobby .join { padding: 12px; border: 1px solid #ffdb90aa; background: #ffdb901a; color: #ffe7b0; font-size: 17px; font-weight: 650; }
+      .lobby .join:hover { background: #ffdb9033; }
+      .browser .room-footer { justify-content: center; margin-top: 22px; }
       .lobby button, .lobby input, .lobby select { border-radius: 10px; min-height: 38px; box-sizing: border-box; }
       .lobby :focus-visible { outline: 3px solid #ffcf6c; outline-offset: 3px; }
-      .lobby .tile {
-        aspect-ratio: 1; width: 100%; min-width: 0; display: flex; flex-direction: column;
-        justify-content: center; align-items: center; gap: 6px; padding: 10px;
-        background: linear-gradient(150deg, #ffffff10, #ffffff04); border: 1px solid #afd2bf44;
-        border-radius: 18px; transition: background .15s, border-color .15s;
-      }
-      .tile strong { font-size: 21px; }
-      .tile strong, .tile .host { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-      .tile .host { font-size: 12px; color: #bdd5cd; }
-      .tile small { padding: 4px 9px; border-radius: 99px; color: #9cf2c2; background: #16644677; font-size: 10px; }
-      .tile:disabled { opacity: .68; }
-      .tile:disabled small { background: #ffffff12; color: #ddd; }
-      .lobby .create { color: #ffda85; border: 2px dashed #ffd67999; background: #ffda8508; font-weight: 650; }
-      .create span { font-size: 56px; font-weight: 300; line-height: 1; }
-      .lobby .tile:hover:enabled { border-color: #ffda85; background: #ffda851a; }
       .lobby .label { opacity: 1; font-weight: 550; }
       .lobby input, .lobby select { background: #071b1899; font-size: 16px; border-color: #bde7d03d; }
       .lobby select { width: auto; flex: 1; min-width: 0; color-scheme: dark; }
@@ -147,6 +140,7 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       .stepper output { font-size: 17px; min-width: 34px; }
       .difficulty .label { flex-basis: 100%; margin-bottom: 4px; }
       .difficulty button { flex: 1; padding-inline: 5px; }
+      .row.map { display: grid; grid-template-columns: 1fr 1fr; }
       .lobby .note { opacity: 1; color: #bcd5ca; line-height: 1.4; }
       .lobby details { margin-top: 8px; }
       .lobby summary { cursor: pointer; padding: 12px 0; color: #f6d899; font-weight: 600; }
@@ -170,9 +164,6 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       .lobby .quiet { background: transparent; flex-shrink: 0; border-color: transparent; color: #d3e4db; }
       .join-panel .quiet { display: block; margin: 10px auto 0; }
       @media (max-width: 440px) {
-        .rooms { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-        .tile strong { font-size: 18px; }
-        .lobby .tile { font-size: 13px; gap: 4px; }
         .difficulty { gap: 4px; font-size: 13px; }
       }
       @media (max-height: 810px) {
@@ -256,12 +247,30 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       .status .perf { font-variant-numeric: tabular-nums; color: #f1c75b; }
       .status .credit { display: block; color: inherit; text-decoration: none; }
       .results h1 { font-size: 28px; }
-      .brief { position: absolute; top: 28%; left: 50%; transform: translate(-50%, -50%); z-index: 1; pointer-events: none; max-width: calc(100% - 32px); box-sizing: border-box;
-        background: rgba(14, 18, 24, 0.88); border: 1px solid #f1c75b; border-radius: 12px; padding: 14px 22px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4); text-align: center; }
-      .brief h1 { font-size: 24px; }
-      .brief ul { list-style: none; margin: 0; padding: 0; font-size: 15px; font-weight: 400; }
-      .brief li { margin: 4px 0; }
-      .blind .brief { position: static; transform: none; margin-top: 22px; }
+      .brief { position: absolute; top: 100px; right: 12px; z-index: 1; pointer-events: none; width: min(320px, calc(50% - 20px)); box-sizing: border-box;
+        background: rgba(14, 18, 24, 0.78); border: 1px solid #f1c75b88; border-radius: 10px; padding: 8px 12px; text-align: left; }
+      .brief h1 { font-size: 15px; margin: 0 0 4px; }
+      .brief ul { list-style: none; margin: 0; padding: 0; font-size: 13px; font-weight: 400; }
+      .brief li { margin: 2px 0; }
+      .blind .brief { position: static; width: min(420px, 90%); margin-top: 22px; text-align: center; padding: 14px 22px; }
+      .blind .brief h1 { font-size: 24px; } .blind .brief ul { font-size: 15px; }
+      .topbar .goals-toggle.off { opacity: 0.6; }
+      @media (any-pointer: coarse) {
+        .brief { top: 96px; right: 8px; width: min(260px, calc(100% - 132px)); padding: 6px 10px; }
+        .brief h1 { font-size: 13px; } .brief ul { font-size: 11.5px; }
+      }
+      /* A phone on its side: the map and goals ride up beside the clock, and
+         the sticks shrink into the bottom corners, so nothing overlaps. */
+      @media (any-pointer: coarse) and (max-height: 520px) {
+        .minimap { top: 50px; width: 84px; height: 84px; }
+        .brief { top: 50px; width: min(240px, calc(50% - 150px)); max-height: calc(100% - 200px); overflow: hidden; }
+        .pad { bottom: 12px; transform: scale(0.78); }
+        .pad.left { left: 10px; transform-origin: bottom left; }
+        .pad.right { right: 10px; transform-origin: bottom right; }
+        .jump { right: 18px; bottom: 16px; width: 96px; height: 96px; }
+        .toasts { top: 140px; }
+        .status { display: none; }
+      }
       .results { max-height: calc(100% - 32px); overflow-y: auto; box-sizing: border-box; }
       .standings { border-collapse: collapse; margin: 10px auto; font-variant-numeric: tabular-nums; }
       .standings th { font-size: 11px; text-transform: uppercase; font-weight: 600; opacity: 0.6; padding: 4px 10px; }
@@ -270,6 +279,6 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       .standings .points { font-weight: 700; color: #f1c75b; }
       .standings tr.you td { background: rgba(241, 199, 91, 0.12); }
     </style>
-  <link rel="modulepreload" href="/xmas/client-a806ed598aef7320.js" crossorigin="anonymous" integrity="sha384-JHFF+GWmnJ2glgne8+APc1qh/4wXiefZFQdlmA/HM/37CkrroNinmrIHsTuAEp5T"><link rel="preload" href="/xmas/client-a806ed598aef7320_bg.wasm" crossorigin="anonymous" integrity="sha384-cqcU/9Yv41yhvlp75/BoeZ9keTlwb6omRh3elqyl7Q15mlSA+/b44u5TewfNZewB" as="fetch" type="application/wasm"></head>
+  <link rel="modulepreload" href="/xmas/client-806e86fde420052e.js" crossorigin="anonymous" integrity="sha384-/7KDDsMAHAnOTX2xghnXoz5B8Rkr22WQ7uZrWZpWd8MIAww9xJCFDhdrlhss9Rui"><link rel="preload" href="/xmas/client-806e86fde420052e_bg.wasm" crossorigin="anonymous" integrity="sha384-ruMqRnR9Ryls/6YoxovzB/759RakDNeqX4mo0/E8EwwiBT20RJIFCAztr7tF84M1" as="fetch" type="application/wasm"></head>
   <body></body>
 </html>
