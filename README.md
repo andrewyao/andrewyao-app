@@ -69,6 +69,18 @@ cd ../lightcricket && scripts/deploy-web.sh
 
 Then commit and push here.
 
+`public/waltz/` is [lightwaltz](https://github.com/andrewyao/lightwaltz), a
+static Vite build copied here by lightwaltz's `scripts/deploy-web.sh`. It has
+no server part.
+
+## Update lightwaltz
+
+```sh
+cd ../lightwaltz && scripts/deploy-web.sh
+```
+
+Then commit and push here.
+
 ## The museum
 
 `public/index.html` is a 3D gallery (Three.js, `public/museum/museum.js`). Each

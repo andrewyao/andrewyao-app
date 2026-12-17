@@ -21,6 +21,7 @@ PROJECTS=(
   "explore lightandexplore"
   "life    lightlifesim"
   "seek    lightandseek"
+  "waltz   lightwaltz"
   "xmas    lightandxmas"
 )
 
