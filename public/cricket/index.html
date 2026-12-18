@@ -8,8 +8,8 @@
     <link rel="icon" href="/cricket/favicon-af77234d24461779.svg" integrity="sha384-5BTwAYadqzDfdldoNlRB3+coyKzpMIyKsDk3PTQPkItchzDfetvny2kwaj/z3KBW"/>
     
 <script type="module">
-import init, * as bindings from '/cricket/client-c05acfd7e987f261.js';
-const wasm = await init({ module_or_path: '/cricket/client-c05acfd7e987f261_bg.wasm' });
+import init, * as bindings from '/cricket/client-216055c71e069722.js';
+const wasm = await init({ module_or_path: '/cricket/client-216055c71e069722_bg.wasm' });
 
 
 window.wasmBindings = bindings;
@@ -98,7 +98,7 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       #break-result { font-size: 20px; font-weight: 700; margin: 4px 0 8px; }
       #result { font-size: 26px; font-weight: 800; margin: 4px 0 8px; }
     </style>
-  <link rel="modulepreload" href="/cricket/client-c05acfd7e987f261.js" crossorigin="anonymous" integrity="sha384-aEg8xFu1JUDtP7zJDw/IzYynhD5mZghpYLJ3rf409qsYZ6OIIxBPbbDf6cBPdiww"><link rel="preload" href="/cricket/client-c05acfd7e987f261_bg.wasm" crossorigin="anonymous" integrity="sha384-V80emUoqpOHlahpoSuais+hn+m+IRlcSkdjj/oxjX29ngBBH917Rtk1c7xHAZVyf" as="fetch" type="application/wasm"></head>
+  <link rel="modulepreload" href="/cricket/client-216055c71e069722.js" crossorigin="anonymous" integrity="sha384-aEg8xFu1JUDtP7zJDw/IzYynhD5mZghpYLJ3rf409qsYZ6OIIxBPbbDf6cBPdiww"><link rel="preload" href="/cricket/client-216055c71e069722_bg.wasm" crossorigin="anonymous" integrity="sha384-S+oDr+g2J//WxlLmqCfCvR/528cSBuycw1CSv66rpsle/+TszQWU8O87HU/J6Ywj" as="fetch" type="application/wasm"></head>
   <body>
     <canvas id="stage"></canvas>
     <div id="loading">Rolling the pitch…</div>
