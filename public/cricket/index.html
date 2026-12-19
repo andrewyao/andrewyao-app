@@ -15,7 +15,7 @@
     <meta property="og:image" content="https://andrewyao.app/museum/lightcricket.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <!-- app-pages:end -->
-    <link rel="icon" href="/cricket/favicon-af77234d24461779.svg" integrity="sha384-5BTwAYadqzDfdldoNlRB3+coyKzpMIyKsDk3PTQPkItchzDfetvny2kwaj/z3KBW"/>
+    <link rel="icon" href="/cricket/favicon-a8219cde16e9a2a0.png" integrity="sha384-NdSlYjCjbCm2hNjVj1aKmhcP3fIHhw2wCZ9MbWV9qqalnfwuh9ElXj0+ly3RUhEG"/>
     
 <script type="module">
 async function __trunkInitializer(init, source, sourceSize, initializer, initWithObject) {
@@ -83,10 +83,10 @@ async function __trunkInitializer(init, source, sourceSize, initializer, initWit
 }
 
 
-import init, * as bindings from '/cricket/client-66b45f28b7d0dfee.js';
+import init, * as bindings from '/cricket/client-d7aee58c5157695a.js';
 import initializer from '/cricket/61f66c90ce3dcf3d-loading.mjs';
 
-const wasm = await __trunkInitializer(init, '/cricket/client-66b45f28b7d0dfee_bg.wasm', 3600080, initializer(), true);
+const wasm = await __trunkInitializer(init, '/cricket/client-d7aee58c5157695a_bg.wasm', 3603868, initializer(), true);
 
 
 window.wasmBindings = bindings;
@@ -138,11 +138,11 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       #keys { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 14px; font-size: 13px; color: var(--muted); white-space: nowrap; }
       kbd { display: inline-block; min-width: 18px; text-align: center; padding: 1px 5px; border-radius: 5px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.25); color: var(--ink); font: 700 12px system-ui, sans-serif; }
       .card { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 32px - 2 * max(var(--top), var(--bottom))); overflow-y: auto; box-sizing: border-box; padding: 22px 26px; }
-      /* The touch pad: two wide zones along the bottom, a tap in each a
-         stroke that way. Shown on touch screens, keys elsewhere. */
+      /* The touch pad: one wide button along the bottom. How far across it
+         a tap lands, marked by the glow, guides the ball that far round. Shown on touch screens, keys elsewhere. */
       #pad { position: fixed; left: 0; right: 0; bottom: 0; height: 30vh; display: none; padding: 0 8px calc(8px + var(--bottom)); gap: 8px; box-sizing: border-box; }
-      #pad .zone { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 14px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.25); background: rgba(10, 22, 18, 0.18); color: var(--ink); font: 800 18px system-ui, sans-serif; touch-action: none; }
-      #pad .zone:active { background: rgba(242, 193, 78, 0.3); }
+      #pad .zone { flex: 1; display: flex; justify-content: space-between; align-items: flex-end; padding: 0 18px 14px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.25); background: rgba(10, 22, 18, 0.18); color: var(--ink); font: 800 18px system-ui, sans-serif; touch-action: none; }
+      #pad .zone:active { background: radial-gradient(circle at var(--at, 50%) 50%, rgba(242, 193, 78, 0.6), rgba(242, 193, 78, 0.12) 45%); }
       #nudges { position: fixed; left: 0; right: 0; bottom: calc(30vh + 8px); display: none; justify-content: space-between; padding: 0 10px; pointer-events: none; }
       #nudges .pair { display: flex; gap: 6px; }
       #nudges button { pointer-events: auto; min-width: 48px; height: 46px; padding: 0 10px; border-color: rgba(255,255,255,0.25); background: rgba(10, 22, 18, 0.18); font-size: 18px; font-weight: 600; }
@@ -212,7 +212,6 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       .controls.easy { grid-template-columns: auto 1fr; }
       .controls .head { font-weight: 700; }
       .controls .what { color: var(--muted); }
-      #pad.easy .zone[data-key="left"], #pad.easy .zone[data-key="right"], #pad:not(.easy) .zone[data-key="any"] { display: none; }
       #menu:not(.two) .two-only, #menu.two .one-only { display: none !important; }
       #break-result { font-size: 20px; font-weight: 700; margin: 4px 0 8px; }
       #result { font-size: 26px; font-weight: 800; margin: 4px 0 8px; }
@@ -230,7 +229,7 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
         .card .row select { min-width: 0; font-size: 14px; }
       }
     </style>
-  <link rel="modulepreload" href="/cricket/client-66b45f28b7d0dfee.js" crossorigin="anonymous" integrity="sha384-vvViPCZFe9lSEoAIjJSu57yzXbIbXvdQd6+Jer2YO/pIUtiQ7SZ7l3ss9/WjXzwp"><link rel="modulepreload" href="/cricket/61f66c90ce3dcf3d-loading.mjs" crossorigin="anonymous" integrity="sha384-qdRbJfRLGFRSIOIxPBi+Mqj/Fnk0bSD4au8lVdbGG0goLBOekYtsjeij67pLwfrX"><link rel="preload" href="/cricket/client-66b45f28b7d0dfee_bg.wasm" crossorigin="anonymous" integrity="sha384-bhb8Fxn4Goc0JUycxDwnKrJuMcCPlHqUd/ogA8DcBzPZBi9Fbd4F3bJ/NMFJlbtm" as="fetch" type="application/wasm"></head>
+  <link rel="modulepreload" href="/cricket/client-d7aee58c5157695a.js" crossorigin="anonymous" integrity="sha384-q5wSUM+lh2T8Qexst/BmPxfBXAQxEtLdhdVkYEjm+xaDMOirjQg8WP6GD4Y1ROWI"><link rel="modulepreload" href="/cricket/61f66c90ce3dcf3d-loading.mjs" crossorigin="anonymous" integrity="sha384-qdRbJfRLGFRSIOIxPBi+Mqj/Fnk0bSD4au8lVdbGG0goLBOekYtsjeij67pLwfrX"><link rel="preload" href="/cricket/client-d7aee58c5157695a_bg.wasm" crossorigin="anonymous" integrity="sha384-LBkfc2RITanFBaWiWaa8BI2NLQv/9T+n7YzZTp4QT9VSQ1mTxRnG9kDyF+AFbNej" as="fetch" type="application/wasm"></head>
   <body>
     <!-- app-pages:start -->
     <section style="position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0">
@@ -268,14 +267,11 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
     <div id="keys" class="panel hidden">
       <span id="keys-hit"></span>
       <span>press as the marker crosses the band</span>
-      <span><kbd>⇧</kbd> soft</span>
       <span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> stance</span>
       <span><kbd>Esc</kbd> pause</span>
     </div>
     <div id="pad" class="hidden">
-      <button class="zone" data-key="left">◀ Left</button>
-      <button class="zone" data-key="any">Hit</button>
-      <button class="zone" data-key="right">Right ▶</button>
+      <button class="zone" data-key="guide" aria-label="Hit"><span>◀</span><span>Hit</span><span>▶</span></button>
     </div>
     <div id="drag" class="hidden" aria-hidden="true">
       <svg viewBox="0 0 92 190"><path d="M30 6 Q30 0 36 0 L56 0 Q62 0 62 6 L62 112 L86 112 Q94 112 89 119 L51 184 Q46 192 41 184 L3 119 Q-2 112 6 112 L30 112 Z" /></svg>
